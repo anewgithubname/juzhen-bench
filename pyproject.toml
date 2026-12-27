@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juzhen-bench"
+version = "0.1.0"
+description = "Cross-platform ML benchmark suite (CPU / CUDA / ROCm / Metal) powered by Juzhen"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+cpu = ["pyjuzhen>=0.1.2"]
+cu12 = ["pyjuzhen-cu12>=0.1.2"]
+
+[project.scripts]
+juzhen-bench = "juzhen_bench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["juzhen_bench*"]
