@@ -11,19 +11,17 @@ from .hardware import collect_system_info
 from .scoring import (
     build_json_payload,
     format_report,
-    format_simple_footer,
-    format_simple_header,
-    format_simple_line,
+    format_simple_report,
     summarize_scores,
 )
-from .tasks import run_all_benchmarks
+from .tasks import TASK_SPECS, run_all_benchmarks
 
 
 def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=False, quiet=False):
     """Programmatic entrypoint (convenient for Jupyter / Google Colab).
 
-    By default prints the compact score summary (item score / baseline, ---, Total).
-    Pass verbose=True for per-step latencies, throughputs, and category subtotals.
+    By default prints a categorized bar-chart score card (Basic / Fundamental / Advanced / Total).
+    Pass verbose=True for per-step latencies, throughputs, and full hardware details.
     """
     if device is None or device == "auto":
         device = "gpu" if jz.has_gpu() else "cpu"
@@ -37,6 +35,10 @@ def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=Fals
         )
 
     sys_info = collect_system_info(jz, device)
+    total_tasks = len(TASK_SPECS)
+    is_tty = bool(getattr(sys.stdout, "isatty", lambda: False)())
+    done_count = [0]
+
     if not quiet:
         if verbose:
             print(f"Running juzhen-bench on device='{device}' "
@@ -46,10 +48,13 @@ def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=Fals
             else:
                 print(f"CPU: {sys_info['cpu_model']} ({sys_info['cpu_cores']} threads)")
             print()
+        elif is_tty:
+            print(f"[ 0/{total_tasks}] Running juzhen-bench on {device.upper()}...", end="", flush=True)
         else:
-            print(format_simple_header(sys_info), flush=True)
+            print(f"Running {total_tasks} benchmarks on {device.upper()}...", flush=True)
 
     def _progress(r):
+        done_count[0] += 1
         if quiet:
             return
         if verbose:
@@ -58,8 +63,8 @@ def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=Fals
                       f"({r.throughput:8.2f} {r.spec.unit})  -> {r.score:6.1f} pts", flush=True)
             else:
                 print(f"  [skip] {r.spec.name:<28} {r.note}", flush=True)
-        else:
-            print(format_simple_line(r), flush=True)
+        elif is_tty:
+            print(f"\r[{done_count[0]:2d}/{total_tasks}] {r.spec.name:<32}", end="", flush=True)
 
     t0 = time.perf_counter()
     results = run_all_benchmarks(device=device, quick=quick, seed=seed, on_result=_progress)
@@ -71,7 +76,9 @@ def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=Fals
             print()
             print(format_report(sys_info, results, summary, elapsed))
         else:
-            print(format_simple_footer(summary))
+            if is_tty:
+                print("\r" + " " * 56 + "\r", end="", flush=True)
+            print(format_simple_report(sys_info, results, summary))
 
     payload = build_json_payload(sys_info, results, summary, elapsed)
     if json_out:

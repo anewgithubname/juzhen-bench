@@ -41,22 +41,29 @@ Click the **Open In Colab** badge above (or open the [Colab Notebook](https://co
 ## Example Output (Default Simple Mode)
 
 ```text
-juzhen-bench  |  GPU: NVIDIA L4, 23034 MiB (cuda)
-GEMM 5000x5000                  172.1 / 10
-JVP Forward (Transformer)       241.6 / 5
-VJP Backward (Transformer)      199.3 / 5
-MLP Train (32x32)               212.8 / 5
-MLP Inference (32x32)           191.5 / 5
-CNN Train (1x32x32)             695.0 / 5
-CNN Inference (1x32x32)         855.5 / 5
-Continuous Diffusion Train      435.3 / 10
-Continuous Diffusion Infer      678.5 / 10
-Discrete Diffusion Train        526.7 / 10
-Discrete Diffusion Infer        674.4 / 10
-Autoregressive CharLM Train     546.0 / 10
-Autoregressive CharLM Infer     160.5 / 10
---------------------------------------------
-Total                          5589.2 / 100
+juzhen-bench  |  GPU: Apple M5 Pro (metal)
+════════════════════════════════════════════════════════════════
+Basic (20)
+  GEMM 5000x5000               ███▋░░░░░░░░░░░░░░░░░░░░     86.8
+  JVP Forward (Transformer)    ██████▊░░░░░░░░░░░░░░░░░    163.0
+  VJP Backward (Transformer)   ██████▏░░░░░░░░░░░░░░░░░    146.5
+────────────────────────────────────────────────────────────────
+Fundamental (20)
+  MLP Train (32x32)            ████▊░░░░░░░░░░░░░░░░░░░    113.1
+  MLP Inference (32x32)        ███▉░░░░░░░░░░░░░░░░░░░░     92.8
+  CNN Train (1x32x32)          ██████▊░░░░░░░░░░░░░░░░░    164.0
+  CNN Inference (1x32x32)      ████████▍░░░░░░░░░░░░░░░    202.6
+────────────────────────────────────────────────────────────────
+Advanced (60)
+  Continuous Diffusion Train   ██████████████▏░░░░░░░░░    341.4
+  Continuous Diffusion Infer   ████████████████████████    579.0
+  Discrete Diffusion Train     █████████████▍░░░░░░░░░░    323.8
+  Discrete Diffusion Infer     ██████████████▊░░░░░░░░░    355.9
+  Autoregressive CharLM Train  ██████████████░░░░░░░░░░    338.2
+  Autoregressive CharLM Infer  █████▌░░░░░░░░░░░░░░░░░░    133.7
+════════════════════════════════════════════════════════════════
+Total: 3,040.8 (ref CPU = 100)
+  Basic 396.3  |  Fundamental 572.5  |  Advanced 2,072.0
 ```
 
 Pass `-v` / `--verbose` for full latency (`ms/step`), throughput (`TFLOPS`, `samples/s`, `tok/s`), hardware details, and category subtotals.

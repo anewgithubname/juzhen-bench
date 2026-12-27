@@ -59,33 +59,117 @@ def _fmt_throughput(value: float, unit: str) -> str:
     return f"{value:7.2f} {unit}"
 
 
+import os
+import sys
+
+SIMPLE_CATEGORIES = [
+    ("basic", "Basic", "\033[96m"),           # bright cyan
+    ("fundamental", "Fundamental", "\033[94m"),  # bright blue
+    ("advanced", "Advanced", "\033[95m"),     # bright magenta
+]
+
+
+def _use_color(color=None) -> bool:
+    if color is not None:
+        return bool(color)
+    if os.environ.get("NO_COLOR") is not None:
+        return False
+    return bool(getattr(sys.stdout, "isatty", lambda: False)() or "ipykernel" in sys.modules)
+
+
+def _supports_unicode_blocks() -> bool:
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        "█░▏▌".encode(enc)
+        return True
+    except (UnicodeEncodeError, LookupError):
+        return False
+
+
+def _render_bar(value: float, max_value: float, width: int = 24, use_unicode: bool = True) -> str:
+    if max_value <= 0 or value <= 0:
+        return ("░" if use_unicode else "-") * width
+    ratio = min(max(value / max_value, 0.0), 1.0)
+    if not use_unicode:
+        filled = int(round(ratio * width))
+        return "#" * filled + "-" * (width - filled)
+    eighths = int(round(ratio * width * 8))
+    full, rem = divmod(eighths, 8)
+    partials = ("", "▏", "▎", "▍", "▌", "▋", "▊", "▉")
+    if full >= width:
+        return "█" * width
+    bar = "█" * full
+    if rem > 0:
+        bar += partials[rem]
+        pad = width - full - 1
+    else:
+        pad = width - full
+    return bar + "░" * max(0, pad)
+
+
 def format_simple_header(sys_info: Dict) -> str:
     dev = sys_info["device"].upper()
     hw = sys_info["gpu_name"] if sys_info["device"] == "gpu" else sys_info["cpu_model"]
     return f"juzhen-bench  |  {dev}: {hw} ({sys_info['juzhen_backend']})"
 
 
-def format_simple_line(r: TaskResult) -> str:
-    if r.status == "ok":
-        return f"{r.spec.name:<28} {r.score:8.1f} / {r.spec.weight:.0f}"
-    return f"{r.spec.name:<28} {'SKIP':>8} / {r.spec.weight:.0f}"
+def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dict,
+                         bar_width: int = 24, color=None) -> str:
+    use_clr = _use_color(color)
+    use_uni = _supports_unicode_blocks()
 
+    RST = "\033[0m" if use_clr else ""
+    BOLD = "\033[1m" if use_clr else ""
+    DIM = "\033[2m" if use_clr else ""
+    WHITE = "\033[97m" if use_clr else ""
+    GREEN = "\033[92m" if use_clr else ""
 
-def format_simple_footer(summary: Dict) -> str:
-    sep = "-" * 44
+    ok_scores = [r.score for r in results if r.status == "ok" and r.score is not None]
+    max_score = max(ok_scores) if ok_scores else 1.0
+
+    line_w = 64
+    top_sep = ("═" if use_uni else "=") * line_w
+    mid_sep = ("─" if use_uni else "-") * line_w
+
+    lines = [
+        f"{BOLD}{WHITE}{format_simple_header(sys_info)}{RST}",
+        f"{DIM}{top_sep}{RST}",
+    ]
+
+    for idx, (cat_key, cat_title, cat_clr) in enumerate(SIMPLE_CATEGORIES):
+        clr = cat_clr if use_clr else ""
+        cat_info = summary["categories"][cat_key]
+        lines.append(f"{BOLD}{clr}{cat_title}{RST} {DIM}({cat_info['weight']:.0f}){RST}")
+        for r in results:
+            if r.spec.category != cat_key:
+                continue
+            if r.status == "ok" and r.score is not None:
+                bar = _render_bar(r.score, max_score, width=bar_width, use_unicode=use_uni)
+                lines.append(f"  {r.spec.name:<28} {clr}{bar}{RST} {BOLD}{r.score:8.1f}{RST}")
+            else:
+                empty = ("░" if use_uni else "-") * bar_width
+                lines.append(f"  {r.spec.name:<28} {DIM}{empty} {'SKIP':>8}{RST}")
+        if idx < len(SIMPLE_CATEGORIES) - 1:
+            lines.append(f"{DIM}{mid_sep}{RST}")
+
+    lines.append(f"{DIM}{top_sep}{RST}")
+
     if summary["active_weight"] < summary["possible_weight"]:
         tot = summary["normalized_total_score"]
-        extra = f"  ({summary['active_weight']:.0f}/{summary['possible_weight']:.0f} active)"
+        suffix = f" {DIM}({summary['active_weight']:.0f}/{summary['possible_weight']:.0f} active, ref CPU=100){RST}"
     else:
         tot = summary["raw_total_score"]
-        extra = ""
-    return f"{sep}\n{'Total':<28} {tot:8.1f} / {summary['possible_weight']:.0f}{extra}"
+        suffix = f" {DIM}(ref CPU = 100){RST}"
 
-
-def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dict) -> str:
-    lines = [format_simple_header(sys_info)]
-    lines.extend(format_simple_line(r) for r in results)
-    lines.append(format_simple_footer(summary))
+    b_sc = summary["categories"]["basic"]["normalized_score"]
+    f_sc = summary["categories"]["fundamental"]["normalized_score"]
+    a_sc = summary["categories"]["advanced"]["normalized_score"]
+    lines.append(
+        f"{BOLD}{GREEN}Total: {tot:,.1f}{RST}{suffix}"
+    )
+    lines.append(
+        f"  {DIM}Basic {b_sc:,.1f}  |  Fundamental {f_sc:,.1f}  |  Advanced {a_sc:,.1f}{RST}"
+    )
     return "\n".join(lines)
 
 
