@@ -31,39 +31,39 @@ class TaskResult:
     note: str = ""
 
 
-# Reference timings (ms/step) calibrated to a baseline 100-point CPU reference
-# (2-core Intel Xeon @ 2.3 GHz, float32). Faster hardware scales linearly above 100.
+# Reference timings (ms/step) calibrated to a 100-point baseline CPU
+# (Google Colab Intel Xeon @ 2.20 GHz, FP32). Faster hardware scales linearly above 100.
 TASK_SPECS: List[TaskSpec] = [
     # 基础 (Basic / Core Ops: 20 pts)
-    TaskSpec("gemm_5000", "basic", "GEMM 5000x5000", 10.0, "TFLOPS", 2400.0,
+    TaskSpec("gemm_5000", "basic", "GEMM 5000x5000", 10.0, "TFLOPS", 375.0,
              "FP32 5000x5000 matrix multiplication (250 GFLOPs)"),
-    TaskSpec("jvp_fwd", "basic", "JVP Forward (Transformer)", 5.0, "samples/s", 240.0,
+    TaskSpec("jvp_fwd", "basic", "JVP Forward (Transformer)", 5.0, "samples/s", 180.0,
              "Forward-mode Jacobian-vector product on 4-block Transformer"),
-    TaskSpec("jvp_bwd", "basic", "VJP Backward (Transformer)", 5.0, "samples/s", 310.0,
+    TaskSpec("jvp_bwd", "basic", "VJP Backward (Transformer)", 5.0, "samples/s", 210.0,
              "Reverse-mode forward+backward pass on 4-block Transformer"),
 
     # 基本 (Fundamentals on random 32x32 data: 20 pts)
-    TaskSpec("mlp_train", "fundamental", "MLP Train (32x32)", 5.0, "samples/s", 70.0,
+    TaskSpec("mlp_train", "fundamental", "MLP Train (32x32)", 5.0, "samples/s", 40.0,
              "3-hidden-layer MLP training step (batch=256, 32x32 -> 1024-1024-512 -> 10)"),
-    TaskSpec("mlp_infer", "fundamental", "MLP Inference (32x32)", 5.0, "samples/s", 14.5,
+    TaskSpec("mlp_infer", "fundamental", "MLP Inference (32x32)", 5.0, "samples/s", 10.0,
              "3-hidden-layer MLP forward inference (batch=256, 32x32 -> 1024-1024-512 -> 10)"),
-    TaskSpec("cnn_train", "fundamental", "CNN Train (1x32x32)", 5.0, "samples/s", 1060.0,
+    TaskSpec("cnn_train", "fundamental", "CNN Train (1x32x32)", 5.0, "samples/s", 620.0,
              "3-Conv (64-128-128) + MLP CNN training step (batch=128, 1x32x32 -> 10)"),
-    TaskSpec("cnn_infer", "fundamental", "CNN Inference (1x32x32)", 5.0, "samples/s", 306.0,
+    TaskSpec("cnn_infer", "fundamental", "CNN Inference (1x32x32)", 5.0, "samples/s", 180.0,
              "3-Conv (64-128-128) + MLP CNN forward inference (batch=128, 1x32x32 -> 10)"),
 
     # 高级 (Advanced Transformers on random 3x32x32 data: 60 pts)
-    TaskSpec("cont_diff_train", "advanced", "Continuous Diffusion Train", 10.0, "img/s", 330.0,
+    TaskSpec("cont_diff_train", "advanced", "Continuous Diffusion Train", 10.0, "img/s", 250.0,
              "DiT Rectified Flow training on 3x32x32 (4x4 patches, 4-block bidirectional Transformer)"),
-    TaskSpec("cont_diff_infer", "advanced", "Continuous Diffusion Infer", 10.0, "img/s", 880.0,
+    TaskSpec("cont_diff_infer", "advanced", "Continuous Diffusion Infer", 10.0, "img/s", 970.0,
              "DiT 8-step Euler denoising sampling on 3x32x32 (batch=16)"),
-    TaskSpec("disc_diff_train", "advanced", "Discrete Diffusion Train", 10.0, "tok/s", 740.0,
+    TaskSpec("disc_diff_train", "advanced", "Discrete Diffusion Train", 10.0, "tok/s", 500.0,
              "Masked discrete diffusion (MDLM) training (seq=128, 4-block bidirectional Transformer)"),
-    TaskSpec("disc_diff_infer", "advanced", "Discrete Diffusion Infer", 10.0, "tok/s", 2400.0,
+    TaskSpec("disc_diff_infer", "advanced", "Discrete Diffusion Infer", 10.0, "tok/s", 1800.0,
              "Masked discrete diffusion 8-step parallel unmasking (seq=128, batch=16)"),
-    TaskSpec("ar_lm_train", "advanced", "Autoregressive CharLM Train", 10.0, "tok/s", 850.0,
+    TaskSpec("ar_lm_train", "advanced", "Autoregressive CharLM Train", 10.0, "tok/s", 520.0,
              "Causal char-level Transformer training (seq=128, V=256, batch=16)"),
-    TaskSpec("ar_lm_infer", "advanced", "Autoregressive CharLM Infer", 10.0, "tok/s", 350.0,
+    TaskSpec("ar_lm_infer", "advanced", "Autoregressive CharLM Infer", 10.0, "tok/s", 310.0,
              "Causal char-level Transformer autoregressive generation (16 tokens, batch=1)"),
 ]
 

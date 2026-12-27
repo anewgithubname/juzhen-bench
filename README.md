@@ -24,11 +24,11 @@ Pick a device (`cpu` or `gpu`) at startup, run a few timed iterations of each wo
 
 ## Scoring
 
-Each benchmark uses Geekbench-style reference ratio scoring anchored to a **100.0-point baseline CPU** (2-core Intel Xeon @ 2.30 GHz, FP32):
+Each benchmark uses Geekbench-style reference ratio scoring anchored to a **100.0-point baseline CPU** (Google Colab Intel Xeon @ 2.20 GHz, FP32):
 
 $$\text{score}_i = w_i \times \frac{T_i^{\text{ref}}}{T_i}$$
 
-- A machine matching the 2-core baseline CPU scores **~100 points**.
+- A machine matching the baseline Colab Xeon CPU scores **~100 points**.
 - A machine 20× faster scores **~2,000 points** (no artificial ceiling, so high-end GPUs separate cleanly).
 - Every task runs warmup iterations + adaptive timed iterations with `jz.synchronize()` on GPU and reports median latency (`ms/step`) and throughput (`TFLOPS`, `samples/s`, `img/s`, `tok/s`).
 
