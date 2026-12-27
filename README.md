@@ -4,7 +4,39 @@
 
 Cross-platform machine learning benchmark suite (CPU / NVIDIA CUDA / AMD ROCm / Apple Silicon Metal) powered by [Juzhen](https://github.com/anewgithubname/Juzhen).
 
-**一键在 Google Colab 跑分**：直接点击上方 **Open In Colab** 按钮（或打开 [Colab Notebook](https://colab.research.google.com/drive/1q0nLO4TeKs-RnzgDah7FXXXscHgAuLZv)），顶部选择 `DEVICE = "gpu"` 或 `"cpu"` 后点 **Runtime → Run all** 即可。
+## One-Line Run / 一键跑分
+
+### macOS & Linux (auto-detects Apple Silicon Metal / NVIDIA CUDA / CPU)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash
+```
+
+Pass flags after `--` (e.g., force CPU or show detailed latencies):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash -s -- --device cpu
+curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash -s -- --verbose
+```
+
+### Windows (PowerShell — auto-detects NVIDIA CUDA / CPU)
+
+```powershell
+irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
+```
+
+Force CPU or AMD ROCm 7 on Windows:
+
+```powershell
+$env:JUZHEN_BENCH_DEVICE="cpu"; irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
+$env:JUZHEN_BENCH_BACKEND="rocm"; irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
+```
+
+> Both scripts create an isolated cached virtual environment (`~/.cache/juzhen-bench` on macOS/Linux, `%LOCALAPPDATA%\juzhen-bench` on Windows), install the right `pyjuzhen` wheel for your hardware without touching your system Python, and run the benchmark immediately.
+
+### Google Colab
+
+Click the **Open In Colab** badge above (or open the [Colab Notebook](https://colab.research.google.com/drive/1q0nLO4TeKs-RnzgDah7FXXXscHgAuLZv)), select `DEVICE = "gpu"` or `"cpu"`, and click **Runtime → Run all**.
 
 ## Example Output (Default Simple Mode)
 
