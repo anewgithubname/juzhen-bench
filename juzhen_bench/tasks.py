@@ -43,14 +43,14 @@ TASK_SPECS: List[TaskSpec] = [
              "Reverse-mode forward+backward pass on 4-block Transformer"),
 
     # 基本 (Fundamentals on random 32x32 data: 20 pts)
-    TaskSpec("mlp_train", "fundamental", "MLP Train (32x32)", 5.0, "samples/s", 12.0,
-             "3-hidden-layer MLP training step (batch=64, 32x32 -> 10)"),
-    TaskSpec("mlp_infer", "fundamental", "MLP Inference (32x32)", 5.0, "samples/s", 1.9,
-             "3-hidden-layer MLP forward inference (batch=64, 32x32 -> 10)"),
-    TaskSpec("cnn_train", "fundamental", "CNN Train (1x32x32)", 5.0, "samples/s", 53.0,
-             "2-Conv + MLP CNN training step (batch=64, 1x32x32 -> 10)"),
-    TaskSpec("cnn_infer", "fundamental", "CNN Inference (1x32x32)", 5.0, "samples/s", 13.0,
-             "2-Conv + MLP CNN forward inference (batch=64, 1x32x32 -> 10)"),
+    TaskSpec("mlp_train", "fundamental", "MLP Train (32x32)", 5.0, "samples/s", 70.0,
+             "3-hidden-layer MLP training step (batch=256, 32x32 -> 1024-1024-512 -> 10)"),
+    TaskSpec("mlp_infer", "fundamental", "MLP Inference (32x32)", 5.0, "samples/s", 14.5,
+             "3-hidden-layer MLP forward inference (batch=256, 32x32 -> 1024-1024-512 -> 10)"),
+    TaskSpec("cnn_train", "fundamental", "CNN Train (1x32x32)", 5.0, "samples/s", 1060.0,
+             "3-Conv (64-128-128) + MLP CNN training step (batch=128, 1x32x32 -> 10)"),
+    TaskSpec("cnn_infer", "fundamental", "CNN Inference (1x32x32)", 5.0, "samples/s", 306.0,
+             "3-Conv (64-128-128) + MLP CNN forward inference (batch=128, 1x32x32 -> 10)"),
 
     # 高级 (Advanced Transformers on random 3x32x32 data: 60 pts)
     TaskSpec("cont_diff_train", "advanced", "Continuous Diffusion Train", 10.0, "img/s", 330.0,
@@ -184,11 +184,11 @@ def bench_jvp_pair(device: str, quick: bool) -> List[TaskResult]:
 
 
 def bench_mlp_pair(device: str, quick: bool, rng: np.random.Generator) -> List[TaskResult]:
-    batch, dim, classes = 64, 32 * 32, 10
+    batch, dim, classes = 256, 32 * 32, 10
     net = nn.Sequential(
-        nn.Dense(dim, 512, activation="relu"),
+        nn.Dense(dim, 1024, activation="relu"),
+        nn.Dense(1024, activation="relu"),
         nn.Dense(512, activation="relu"),
-        nn.Dense(256, activation="relu"),
         nn.Linear(classes),
         device=device,
     )
@@ -207,7 +207,7 @@ def bench_mlp_pair(device: str, quick: bool, rng: np.random.Generator) -> List[T
     def infer_step():
         _ = net.predict(x)
 
-    tp = _timing_params(device, quick, heavy=False)
+    tp = _timing_params(device, quick, heavy=(device == "cpu"))
     ms_tr, it_tr = _measure(train_step, device, **tp)
     ms_in, it_in = _measure(infer_step, device, **tp)
 
@@ -220,11 +220,12 @@ def bench_mlp_pair(device: str, quick: bool, rng: np.random.Generator) -> List[T
 
 
 def bench_cnn_pair(device: str, quick: bool, rng: np.random.Generator) -> List[TaskResult]:
-    batch, classes = 64, 10
+    batch, classes = 128, 10
     try:
         net = nn.Sequential(
-            nn.Conv2d(1, 32, 3, image_size=32, batch_size=batch, padding=1, stride=2, relu=True),
-            nn.Conv2d(32, 64, 3, image_size=16, batch_size=batch, padding=1, stride=2, relu=True),
+            nn.Conv2d(1, 64, 3, image_size=32, batch_size=batch, padding=1, stride=1, relu=True),
+            nn.Conv2d(64, 128, 3, image_size=32, batch_size=batch, padding=1, stride=2, relu=True),
+            nn.Conv2d(128, 128, 3, image_size=16, batch_size=batch, padding=1, stride=2, relu=True),
             nn.Dense(256, activation="relu"),
             nn.Linear(classes),
             device=device,

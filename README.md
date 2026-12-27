@@ -11,10 +11,10 @@ Pick a device (`cpu` or `gpu`) at startup, run a few timed iterations of each wo
 | **基础 / Basic (20)** | GEMM 5000×5000 | 10 | FP32 `5000 × 5000` matrix multiplication (250 GFLOPs) |
 | | JVP Forward | 5 | Forward-mode Jacobian-vector product (`net.jvp`) on a 4-block Transformer |
 | | VJP Backward | 5 | Reverse-mode `forward + backward` on the same 4-block Transformer |
-| **基本 / Fundamental (20)** | MLP Train (`32×32`) | 5 | 3-hidden-layer MLP + `softmax_cross_entropy` + `AdamW` (`batch=64`) |
-| | MLP Inference (`32×32`) | 5 | Forward inference via `net.predict` (`batch=64`) |
-| | CNN Train (`1×32×32`) | 5 | 2-layer `Conv2d` + MLP + `softmax_cross_entropy` + `AdamW` (`batch=64`) |
-| | CNN Inference (`1×32×32`) | 5 | Forward inference via `net.predict` (`batch=64`) |
+| **基本 / Fundamental (20)** | MLP Train (`32×32`) | 5 | 3-hidden-layer MLP (`1024-1024-512`) + `softmax_cross_entropy` + `AdamW` (`batch=256`) |
+| | MLP Inference (`32×32`) | 5 | Forward inference via `net.predict` (`batch=256`) |
+| | CNN Train (`1×32×32`) | 5 | 3-layer `Conv2d` (`64-128-128`) + MLP + `softmax_cross_entropy` + `AdamW` (`batch=128`) |
+| | CNN Inference (`1×32×32`) | 5 | Forward inference via `net.predict` (`batch=128`) |
 | **高级 / Advanced (60)** | Continuous Diffusion Train | 10 | DiT Rectified Flow on `3×32×32` (`4×4` patches → 64 tokens, 4-block bidirectional Transformer, MSE) |
 | | Continuous Diffusion Infer | 10 | 8-step Euler ODE denoising sampling (`batch=16`) |
 | | Discrete Diffusion Train | 10 | Masked discrete diffusion (MDLM, `seq=128`, 4-block bidirectional Transformer, `masked_softmax_cross_entropy`) |
