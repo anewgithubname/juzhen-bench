@@ -8,12 +8,23 @@ import time
 import juzhen as jz
 
 from .hardware import collect_system_info
-from .scoring import build_json_payload, format_report, summarize_scores
+from .scoring import (
+    build_json_payload,
+    format_report,
+    format_simple_footer,
+    format_simple_header,
+    format_simple_line,
+    summarize_scores,
+)
 from .tasks import run_all_benchmarks
 
 
-def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=True):
-    """Programmatic entrypoint (convenient for Jupyter / Google Colab)."""
+def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=False, quiet=False):
+    """Programmatic entrypoint (convenient for Jupyter / Google Colab).
+
+    By default prints the compact score summary (item score / baseline, ---, Total).
+    Pass verbose=True for per-step latencies, throughputs, and category subtotals.
+    """
     if device is None or device == "auto":
         device = "gpu" if jz.has_gpu() else "cpu"
     if device not in ("cpu", "gpu"):
@@ -26,38 +37,47 @@ def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=True
         )
 
     sys_info = collect_system_info(jz, device)
-    if verbose:
-        print(f"Running juzhen-bench on device='{device}' "
-              f"(backend={sys_info['juzhen_backend']}, pkg={sys_info['juzhen_package']})")
-        if device == "gpu":
-            print(f"GPU: {sys_info['gpu_name']}")
+    if not quiet:
+        if verbose:
+            print(f"Running juzhen-bench on device='{device}' "
+                  f"(backend={sys_info['juzhen_backend']}, pkg={sys_info['juzhen_package']})")
+            if device == "gpu":
+                print(f"GPU: {sys_info['gpu_name']}")
+            else:
+                print(f"CPU: {sys_info['cpu_model']} ({sys_info['cpu_cores']} threads)")
+            print()
         else:
-            print(f"CPU: {sys_info['cpu_model']} ({sys_info['cpu_cores']} threads)")
-        print()
+            print(format_simple_header(sys_info), flush=True)
 
     def _progress(r):
-        if not verbose:
+        if quiet:
             return
-        if r.status == "ok":
-            print(f"  [done] {r.spec.name:<28} {r.ms_per_step:8.2f} ms  "
-                  f"({r.throughput:8.2f} {r.spec.unit})  -> {r.score:6.1f} pts", flush=True)
+        if verbose:
+            if r.status == "ok":
+                print(f"  [done] {r.spec.name:<28} {r.ms_per_step:8.2f} ms  "
+                      f"({r.throughput:8.2f} {r.spec.unit})  -> {r.score:6.1f} pts", flush=True)
+            else:
+                print(f"  [skip] {r.spec.name:<28} {r.note}", flush=True)
         else:
-            print(f"  [skip] {r.spec.name:<28} {r.note}", flush=True)
+            print(format_simple_line(r), flush=True)
 
     t0 = time.perf_counter()
     results = run_all_benchmarks(device=device, quick=quick, seed=seed, on_result=_progress)
     elapsed = time.perf_counter() - t0
     summary = summarize_scores(results)
 
-    if verbose:
-        print()
-        print(format_report(sys_info, results, summary, elapsed))
+    if not quiet:
+        if verbose:
+            print()
+            print(format_report(sys_info, results, summary, elapsed))
+        else:
+            print(format_simple_footer(summary))
 
     payload = build_json_payload(sys_info, results, summary, elapsed)
     if json_out:
         with open(json_out, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)
-        if verbose:
+        if not quiet and verbose:
             print(f"Saved JSON report to {json_out}")
     return payload
 
@@ -78,12 +98,23 @@ def main(argv=None):
         action="store_true",
         help="Run fewer iterations per task for a faster smoke test.",
     )
+    parser.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Print detailed latency, throughput, and hardware table.",
+    )
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
     parser.add_argument("--json", dest="json_out", help="Write full results to a JSON file.")
     args = parser.parse_args(argv)
 
     try:
-        run_benchmark(device=args.device, quick=args.quick, seed=args.seed, json_out=args.json_out)
+        run_benchmark(
+            device=args.device,
+            quick=args.quick,
+            seed=args.seed,
+            json_out=args.json_out,
+            verbose=args.verbose,
+        )
     except RuntimeError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

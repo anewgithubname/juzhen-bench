@@ -1,8 +1,33 @@
 # juzhen-bench
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1q0nLO4TeKs-RnzgDah7FXXXscHgAuLZv)
+
 Cross-platform machine learning benchmark suite (CPU / NVIDIA CUDA / AMD ROCm / Apple Silicon Metal) powered by [Juzhen](https://github.com/anewgithubname/Juzhen).
 
-Pick a device (`cpu` or `gpu`) at startup, run a few timed iterations of each workload (with warmup & device synchronization), and get a structured 100-weight performance score report.
+**一键在 Google Colab 跑分**：直接点击上方 **Open In Colab** 按钮（或打开 [Colab Notebook](https://colab.research.google.com/drive/1q0nLO4TeKs-RnzgDah7FXXXscHgAuLZv)），顶部选择 `DEVICE = "gpu"` 或 `"cpu"` 后点 **Runtime → Run all** 即可。
+
+## Example Output (Default Simple Mode)
+
+```text
+juzhen-bench  |  GPU: NVIDIA L4, 23034 MiB (cuda)
+GEMM 5000x5000                  172.1 / 10
+JVP Forward (Transformer)       241.6 / 5
+VJP Backward (Transformer)      199.3 / 5
+MLP Train (32x32)               212.8 / 5
+MLP Inference (32x32)           191.5 / 5
+CNN Train (1x32x32)             695.0 / 5
+CNN Inference (1x32x32)         855.5 / 5
+Continuous Diffusion Train      435.3 / 10
+Continuous Diffusion Infer      678.5 / 10
+Discrete Diffusion Train        526.7 / 10
+Discrete Diffusion Infer        674.4 / 10
+Autoregressive CharLM Train     546.0 / 10
+Autoregressive CharLM Infer     160.5 / 10
+--------------------------------------------
+Total                          5589.2 / 100
+```
+
+Pass `-v` / `--verbose` for full latency (`ms/step`), throughput (`TFLOPS`, `samples/s`, `tok/s`), hardware details, and category subtotals.
 
 ## Benchmark Suite (100 Total Weight)
 
@@ -28,19 +53,11 @@ Each benchmark uses Geekbench-style reference ratio scoring anchored to a **100.
 
 $$\text{score}_i = w_i \times \frac{T_i^{\text{ref}}}{T_i}$$
 
-- A machine matching the baseline Colab Xeon CPU scores **~100 points**.
+- A machine matching the baseline Colab Xeon CPU scores **~100 points** (each item scores near its weight `10` or `5`).
 - A machine 20× faster scores **~2,000 points** (no artificial ceiling, so high-end GPUs separate cleanly).
-- Every task runs warmup iterations + adaptive timed iterations with `jz.synchronize()` on GPU and reports median latency (`ms/step`) and throughput (`TFLOPS`, `samples/s`, `img/s`, `tok/s`).
+- Every task runs warmup iterations + adaptive timed iterations with `jz.synchronize()` on GPU and reports median latency.
 
-## Quick Start
-
-### 1. Google Colab
-
-Open `colab_bench.ipynb` in Google Colab:
-1. Choose **`device = "gpu"`** (on a T4/L4/A100 GPU runtime) or **`device = "cpu"`** (on a CPU runtime) in Cell 1.
-2. Run all cells — it automatically installs `pyjuzhen-cu12` (for GPU) or `pyjuzhen` (for CPU), runs all 13 benchmarks, prints the full score table, and plots a visual summary chart.
-
-### 2. Local CLI
+## Local CLI Usage
 
 Install the Juzhen wheel matching your target device first:
 
@@ -55,14 +72,17 @@ pip install pyjuzhen-rocm7
 Then run:
 
 ```bash
-# Run directly from the repository
+# Compact score summary (default)
 python run_bench.py --device gpu
 python run_bench.py --device cpu
 
-# Or install the CLI entrypoint
+# Detailed table (latency, throughput, hardware info)
+python run_bench.py --device gpu --verbose
+
+# Or install the `juzhen-bench` CLI entrypoint
 pip install -e .
 juzhen-bench --device gpu --json results_gpu.json
 juzhen-bench --device cpu --quick
 ```
 
-> **Note on `Conv2d` across builds**: In Juzhen 0.1.2, GPU wheels (`pyjuzhen-cu12`, `pyjuzhen-rocm7`, and Apple Silicon `pyjuzhen`) bind `Conv2d` to the GPU device only, while Linux/Windows `pyjuzhen` binds `Conv2d` to CPU. If you run `--device cpu` inside a GPU wheel, `juzhen-bench` gracefully skips `CNN Train/Infer` and reports both the raw score and normalized score.
+> **Note on `Conv2d` across builds**: In Juzhen 0.1.2, GPU wheels (`pyjuzhen-cu12`, `pyjuzhen-rocm7`, and Apple Silicon `pyjuzhen`) bind `Conv2d` to the GPU device only, while Linux/Windows `pyjuzhen` binds `Conv2d` to CPU. If you run `--device cpu` inside a GPU wheel, `juzhen-bench` marks `CNN Train/Infer` as `SKIP` and normalizes the total score over the active weights.

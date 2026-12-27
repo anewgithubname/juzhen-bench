@@ -59,6 +59,36 @@ def _fmt_throughput(value: float, unit: str) -> str:
     return f"{value:7.2f} {unit}"
 
 
+def format_simple_header(sys_info: Dict) -> str:
+    dev = sys_info["device"].upper()
+    hw = sys_info["gpu_name"] if sys_info["device"] == "gpu" else sys_info["cpu_model"]
+    return f"juzhen-bench  |  {dev}: {hw} ({sys_info['juzhen_backend']})"
+
+
+def format_simple_line(r: TaskResult) -> str:
+    if r.status == "ok":
+        return f"{r.spec.name:<28} {r.score:8.1f} / {r.spec.weight:.0f}"
+    return f"{r.spec.name:<28} {'SKIP':>8} / {r.spec.weight:.0f}"
+
+
+def format_simple_footer(summary: Dict) -> str:
+    sep = "-" * 44
+    if summary["active_weight"] < summary["possible_weight"]:
+        tot = summary["normalized_total_score"]
+        extra = f"  ({summary['active_weight']:.0f}/{summary['possible_weight']:.0f} active)"
+    else:
+        tot = summary["raw_total_score"]
+        extra = ""
+    return f"{sep}\n{'Total':<28} {tot:8.1f} / {summary['possible_weight']:.0f}{extra}"
+
+
+def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dict) -> str:
+    lines = [format_simple_header(sys_info)]
+    lines.extend(format_simple_line(r) for r in results)
+    lines.append(format_simple_footer(summary))
+    return "\n".join(lines)
+
+
 def format_report(sys_info: Dict, results: List[TaskResult], summary: Dict, total_elapsed_s: float) -> str:
     lines = []
     sep = "=" * 92
