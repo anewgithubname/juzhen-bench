@@ -5,10 +5,9 @@ import os
 import platform
 import shutil
 import subprocess
-import sys
 
 
-def _run_cmd(cmd, timeout=3):
+def _run_cmd(cmd, timeout=4):
     try:
         out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=timeout)
         return out.decode("utf-8", errors="replace").strip()
@@ -30,6 +29,17 @@ def _cpu_model():
         brand = _run_cmd(["sysctl", "-n", "machdep.cpu.brand_string"])
         if brand:
             return brand
+    elif sys_name == "Windows":
+        try:
+            import winreg
+            key_path = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_path, 0, winreg.KEY_READ) as key:
+                name, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+                name = str(name).strip()
+                if name:
+                    return name
+        except Exception:
+            pass
     return platform.processor() or platform.machine() or "Unknown CPU"
 
 
@@ -52,6 +62,17 @@ def _gpu_name(backend):
                 for line in info.splitlines():
                     if "Marketing Name:" in line and "AMD" in line:
                         return line.split(":", 1)[1].strip()
+        if platform.system() == "Windows":
+            ps = shutil.which("powershell") or shutil.which("pwsh")
+            if ps:
+                name = _run_cmd([
+                    ps, "-NoProfile", "-Command",
+                    "(Get-CimInstance Win32_VideoController | "
+                    "Where-Object { $_.Name -match 'AMD|Radeon' } | "
+                    "Select-Object -First 1 -ExpandProperty Name)"
+                ])
+                if name:
+                    return name.splitlines()[0].strip()
         return "AMD GPU (ROCm)"
     return "None"
 

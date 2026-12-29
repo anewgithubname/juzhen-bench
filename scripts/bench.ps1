@@ -1,6 +1,7 @@
 # One-line launcher for juzhen-bench on Windows (PowerShell).
-# Auto-detects NVIDIA GPU (CUDA 12) or CPU, creates an isolated cached venv,
-# installs dependencies, and runs the benchmark.
+# Auto-detects NVIDIA GPU (CUDA 12) or CPU.
+# Uses `uvx` directly if available (no pip/Python required); otherwise creates an
+# isolated cached venv under %LOCALAPPDATA%\juzhen-bench.
 #
 # Usage:
 #   irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
@@ -9,22 +10,11 @@
 
 $ErrorActionPreference = "Stop"
 
-$BenchSrc = if ($env:JUZHEN_BENCH_SRC) { $env:JUZHEN_BENCH_SRC } else { "https://github.com/anewgithubname/juzhen-bench/archive/refs/heads/main.zip" }
+$BenchSrc = if ($env:JUZHEN_BENCH_SRC) { $env:JUZHEN_BENCH_SRC } else { "" }
 $CacheRoot = Join-Path $env:LOCALAPPDATA "juzhen-bench"
 $ReqDevice = if ($env:JUZHEN_BENCH_DEVICE) { $env:JUZHEN_BENCH_DEVICE } else { "auto" }
 $ReqBackend = if ($env:JUZHEN_BENCH_BACKEND) { $env:JUZHEN_BENCH_BACKEND } else { "auto" }
 $ExtraArgs = if ($env:JUZHEN_BENCH_ARGS) { $env:JUZHEN_BENCH_ARGS -split "\s+" } else { @() }
-
-$PythonCmd = $null
-foreach ($cand in @("python", "python3", "py")) {
-    if (Get-Command $cand -ErrorAction SilentlyContinue) {
-        $PythonCmd = $cand
-        break
-    }
-}
-if (-not $PythonCmd) {
-    throw "Python 3.9+ is required. Install Python from https://www.python.org/downloads/ and try again."
-}
 
 $HasNvidia = $false
 if (Get-Command "nvidia-smi" -ErrorAction SilentlyContinue) {
@@ -36,20 +26,42 @@ if (Get-Command "nvidia-smi" -ErrorAction SilentlyContinue) {
 
 if ($ReqDevice -eq "cpu") {
     $JzPkg = "pyjuzhen"
+    $Extra = "cpu"
     $TargetDevice = "cpu"
 } elseif ($ReqBackend -eq "rocm") {
     $JzPkg = "pyjuzhen-rocm7"
+    $Extra = "rocm7"
     $TargetDevice = "gpu"
 } elseif ($HasNvidia) {
     $JzPkg = "pyjuzhen-cu12"
+    $Extra = "cu12"
     $TargetDevice = "gpu"
 } elseif ($ReqDevice -eq "gpu") {
     throw "GPU requested, but no NVIDIA GPU was detected. For AMD GPUs on Windows, set `$env:JUZHEN_BENCH_BACKEND='rocm'."
 } else {
     $JzPkg = "pyjuzhen"
+    $Extra = "cpu"
     $TargetDevice = "cpu"
 }
 
+# Fast path: use `uvx` directly from PyPI when available (for cpu/cu12)
+if ((-not $BenchSrc) -and ($Extra -ne "rocm7") -and (Get-Command "uvx" -ErrorAction SilentlyContinue)) {
+    & uvx --from "juzhen-bench[$Extra]" juzhen-bench --device $TargetDevice @ExtraArgs
+    return
+}
+
+$PythonCmd = $null
+foreach ($cand in @("python", "python3", "py")) {
+    if (Get-Command $cand -ErrorAction SilentlyContinue) {
+        $PythonCmd = $cand
+        break
+    }
+}
+if (-not $PythonCmd) {
+    throw "Neither uvx nor Python 3.9+ was found. Install uv (https://docs.astral.sh/uv/) or Python from https://www.python.org/downloads/."
+}
+
+$PkgSpec = if ($BenchSrc) { $BenchSrc } else { "juzhen-bench" }
 $VenvDir = Join-Path $CacheRoot "venv-$JzPkg"
 $VenvPy = Join-Path $VenvDir "Scripts\python.exe"
 $VenvPip = Join-Path $VenvDir "Scripts\pip.exe"
@@ -74,8 +86,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if ((-not (Test-Path $VenvBin)) -or ($env:JUZHEN_BENCH_UPDATE -eq "1")) {
-    Write-Host "[juzhen-bench] Installing juzhen-bench ..." -ForegroundColor Cyan
-    & $VenvPip install -q -U $BenchSrc
+    Write-Host "[juzhen-bench] Installing $PkgSpec ..." -ForegroundColor Cyan
+    & $VenvPip install -q -U $PkgSpec
 }
 
 & $VenvBin --device $TargetDevice @ExtraArgs

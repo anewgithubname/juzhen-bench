@@ -73,7 +73,23 @@ Total: 3,040.8 (ref CPU = 100)
   Basic 396.3  |  Fundamental 572.5  |  Advanced 2,072.0
 ```
 
-Pass `-v` / `--verbose` for full latency (`ms/step`), throughput (`TFLOPS`, `samples/s`, `tok/s`), hardware details, and category subtotals.
+Pass `-v` / `--verbose` for full latency (`ms/step`), throughput (`TFLOPS`, `samples/s`, `tok/s`), hardware details, and category subtotals. If `juzhen-bench` is not on your `PATH`, run `python -m juzhen_bench`.
+
+## Reference Leaderboard (Measured, Ref CPU = 100)
+
+| Rank | Hardware & Backend | Basic (20) | Fundamental (20) | Advanced (60) | **Total** |
+|---:|---|---:|---:|---:|---:|
+| 1 | **NVIDIA RTX 4090 (CUDA)** | `1,641.3` | `5,525.8` | `6,792.1` | **`13,959.1`** |
+| 2 | **NVIDIA L4 (CUDA)** | `613.0` | `1,954.8` | `3,021.4` | **`5,589.2`** |
+| 3 | **NVIDIA RTX 4060 Laptop (CUDA)** | `393.8` | `1,155.1` | `2,106.9` | **`3,655.7`** |
+| 4 | **Apple M5 Pro (Metal GPU)** | `396.3` | `572.5` | `2,072.0` | **`3,040.8`** |
+| 5 | **NVIDIA Tesla T4 (CUDA)** | `318.7` | `805.9` | `1,524.3` | **`2,648.9`** |
+| 6 | **Apple M5 Pro (CPU, Accelerate)** | `89.2` | `~145*` | `400.2` | **`~634`** |
+| 7 | **AMD Zen 4 Laptop CPU (Windows)** | `28.1` | `28.5` | `106.1` | **`162.7`** |
+| 8 | **Google Colab Intel Xeon @ 2.20GHz (CPU)** | `20.0` | `20.0` | `60.0` | **`100.0`** |
+| 9 | **Google Colab 2-vCPU Xeon @ 2.00GHz (CPU)** | `8.3` | `12.4` | `46.2` | **`66.9`** |
+
+*\*Apple M5 Pro CPU score normalized over 90/100 active weight (macOS `pyjuzhen` GPU build binds `Conv2d` to Metal).*
 
 ## Benchmark Suite (100 Total Weight)
 
