@@ -92,12 +92,12 @@ def _supports_unicode_blocks() -> bool:
 
 def _render_bar(value: float, max_value: float, width: int = 24, use_unicode: bool = True) -> str:
     if max_value <= 0 or value <= 0:
-        return ("░" if use_unicode else "-") * width
+        return " " * width
     ratio = min(max(value / max_value, 0.0), 1.0)
     if not use_unicode:
-        filled = int(round(ratio * width))
-        return "#" * filled + "-" * (width - filled)
-    eighths = int(round(ratio * width * 8))
+        filled = max(1, int(round(ratio * width)))
+        return "#" * filled + " " * (width - filled)
+    eighths = max(1, int(round(ratio * width * 8)))
     full, rem = divmod(eighths, 8)
     partials = ("", "▏", "▎", "▍", "▌", "▋", "▊", "▉")
     if full >= width:
@@ -108,7 +108,7 @@ def _render_bar(value: float, max_value: float, width: int = 24, use_unicode: bo
         pad = width - full - 1
     else:
         pad = width - full
-    return bar + "░" * max(0, pad)
+    return bar + " " * max(0, pad)
 
 
 def format_simple_header(sys_info: Dict) -> str:
@@ -151,7 +151,7 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
                 bar = _render_bar(r.score, max_score, width=bar_width, use_unicode=use_uni)
                 lines.append(f"  {r.spec.name:<28} {clr}{bar}{RST} {BOLD}{r.score:8.1f}{RST}")
             else:
-                empty = ("░" if use_uni else "-") * bar_width
+                empty = " " * bar_width
                 lines.append(f"  {r.spec.name:<28} {DIM}{empty} {'SKIP':>8}{RST}")
         if idx < len(SIMPLE_CATEGORIES) - 1:
             lines.append(f"{DIM}{mid_sep}{RST}")
