@@ -84,13 +84,13 @@ def _use_color(color=None) -> bool:
 def _supports_unicode_blocks() -> bool:
     enc = getattr(sys.stdout, "encoding", None) or "utf-8"
     try:
-        "█░▏▌".encode(enc)
+        "█▏▌×".encode(enc)
         return True
     except (UnicodeEncodeError, LookupError):
         return False
 
 
-def _render_bar(value: float, max_value: float, width: int = 24, use_unicode: bool = True) -> str:
+def _render_bar(value: float, max_value: float, width: int = 22, use_unicode: bool = True) -> str:
     if max_value <= 0 or value <= 0:
         return " " * width
     ratio = min(max(value / max_value, 0.0), 1.0)
@@ -118,7 +118,7 @@ def format_simple_header(sys_info: Dict) -> str:
 
 
 def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dict,
-                         bar_width: int = 24, color=None) -> str:
+                         bar_width: int = 22, color=None) -> str:
     use_clr = _use_color(color)
     use_uni = _supports_unicode_blocks()
 
@@ -127,11 +127,20 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
     DIM = "\033[2m" if use_clr else ""
     WHITE = "\033[97m" if use_clr else ""
     GREEN = "\033[92m" if use_clr else ""
+    mul = "×" if use_uni else "x"
 
-    ok_scores = [r.score for r in results if r.status == "ok" and r.score is not None]
-    max_score = max(ok_scores) if ok_scores else 1.0
+    # Scale bars by speedup vs baseline CPU (score / weight) so weight-5 and
+    # weight-10 tasks are visually comparable on the same footing.
+    speedups = [
+        r.score / r.spec.weight
+        for r in results
+        if r.status == "ok" and r.score is not None and r.spec.weight > 0
+    ]
+    max_speedup = max(speedups) if speedups else 1.0
 
-    line_w = 64
+    # Row layout: "  <28> <bar_width> <8>  <7>" -> 2+28+1+bar_width+1+8+2+7 = bar_width + 49
+    prefix_w = 2 + 28 + 1 + bar_width + 1
+    line_w = prefix_w + 8 + 2 + 7
     top_sep = ("═" if use_uni else "=") * line_w
     mid_sep = ("─" if use_uni else "-") * line_w
 
@@ -143,16 +152,26 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
     for idx, (cat_key, cat_title, cat_clr) in enumerate(SIMPLE_CATEGORIES):
         clr = cat_clr if use_clr else ""
         cat_info = summary["categories"][cat_key]
-        lines.append(f"{BOLD}{clr}{cat_title}{RST} {DIM}({cat_info['weight']:.0f}){RST}")
+        plain_head = f"{cat_title} ({cat_info['weight']:.0f})"
+        styled_head = f"{BOLD}{clr}{cat_title}{RST} {DIM}({cat_info['weight']:.0f}){RST}"
+        if idx == 0:
+            pad = " " * max(1, prefix_w - len(plain_head))
+            lines.append(f"{styled_head}{pad}{DIM}{'Score':>8}  {'vs CPU':>7}{RST}")
+        else:
+            lines.append(styled_head)
         for r in results:
             if r.spec.category != cat_key:
                 continue
             if r.status == "ok" and r.score is not None:
-                bar = _render_bar(r.score, max_score, width=bar_width, use_unicode=use_uni)
-                lines.append(f"  {r.spec.name:<28} {clr}{bar}{RST} {BOLD}{r.score:8.1f}{RST}")
+                speedup = r.score / r.spec.weight if r.spec.weight > 0 else 0.0
+                bar = _render_bar(speedup, max_speedup, width=bar_width, use_unicode=use_uni)
+                sp_str = f"{speedup:.1f}{mul}"
+                lines.append(
+                    f"  {r.spec.name:<28} {clr}{bar}{RST} {BOLD}{r.score:8.1f}{RST}  {DIM}{sp_str:>7}{RST}"
+                )
             else:
                 empty = " " * bar_width
-                lines.append(f"  {r.spec.name:<28} {DIM}{empty} {'SKIP':>8}{RST}")
+                lines.append(f"  {r.spec.name:<28} {DIM}{empty} {'SKIP':>8}  {'-':>7}{RST}")
         if idx < len(SIMPLE_CATEGORIES) - 1:
             lines.append(f"{DIM}{mid_sep}{RST}")
 
@@ -160,10 +179,13 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
 
     if summary["active_weight"] < summary["possible_weight"]:
         tot = summary["normalized_total_score"]
-        suffix = f" {DIM}({summary['active_weight']:.0f}/{summary['possible_weight']:.0f} active, ref CPU=100){RST}"
+        suffix = (
+            f" {DIM}({tot / 100.0:.1f}{mul} ref CPU, "
+            f"{summary['active_weight']:.0f}/{summary['possible_weight']:.0f} active){RST}"
+        )
     else:
         tot = summary["raw_total_score"]
-        suffix = f" {DIM}(ref CPU = 100){RST}"
+        suffix = f" {DIM}({tot / 100.0:.1f}{mul} ref CPU){RST}"
 
     b_sc = summary["categories"]["basic"]["normalized_score"]
     f_sc = summary["categories"]["fundamental"]["normalized_score"]

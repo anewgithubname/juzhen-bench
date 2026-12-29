@@ -49,27 +49,27 @@ Click the **Open In Colab** badge above (or open the [Colab Notebook](https://co
 
 ```text
 juzhen-bench  |  GPU: Apple M5 Pro (metal)
-════════════════════════════════════════════════════════════════
-Basic (20)
-  GEMM 5000x5000               ███▋                         86.8
-  JVP Forward (Transformer)    ██████▊                     163.0
-  VJP Backward (Transformer)   ██████▏                     146.5
-────────────────────────────────────────────────────────────────
+═══════════════════════════════════════════════════════════════════════
+Basic (20)                                               Score   vs CPU
+  GEMM 5000x5000               ███▎                       86.8     8.7×
+  JVP Forward (Transformer)    ████████████▍             163.0    32.6×
+  VJP Backward (Transformer)   ███████████▏              146.5    29.3×
+───────────────────────────────────────────────────────────────────────
 Fundamental (20)
-  MLP Train (32x32)            ████▊                       113.1
-  MLP Inference (32x32)        ███▉                         92.8
-  CNN Train (1x32x32)          ██████▊                     164.0
-  CNN Inference (1x32x32)      ████████▍                   202.6
-────────────────────────────────────────────────────────────────
+  MLP Train (32x32)            ████████▌                 113.1    22.6×
+  MLP Inference (32x32)        ███████                    92.8    18.6×
+  CNN Train (1x32x32)          ████████████▍             164.0    32.8×
+  CNN Inference (1x32x32)      ███████████████▍          202.6    40.5×
+───────────────────────────────────────────────────────────────────────
 Advanced (60)
-  Continuous Diffusion Train   ██████████████▏             341.4
-  Continuous Diffusion Infer   ████████████████████████    579.0
-  Discrete Diffusion Train     █████████████▍              323.8
-  Discrete Diffusion Infer     ██████████████▊             355.9
-  Autoregressive CharLM Train  ██████████████              338.2
-  Autoregressive CharLM Infer  █████▌                      133.7
-════════════════════════════════════════════════════════════════
-Total: 3,040.8 (ref CPU = 100)
+  Continuous Diffusion Train   ████████████▉             341.4    34.1×
+  Continuous Diffusion Infer   ██████████████████████    579.0    57.9×
+  Discrete Diffusion Train     ████████████▎             323.8    32.4×
+  Discrete Diffusion Infer     █████████████▌            355.9    35.6×
+  Autoregressive CharLM Train  ████████████▉             338.2    33.8×
+  Autoregressive CharLM Infer  █████                     133.7    13.4×
+═══════════════════════════════════════════════════════════════════════
+Total: 3,040.8 (30.4× ref CPU)
   Basic 396.3  |  Fundamental 572.5  |  Advanced 2,072.0
 ```
 
