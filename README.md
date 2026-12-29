@@ -6,33 +6,40 @@ Cross-platform machine learning benchmark suite (CPU / NVIDIA CUDA / AMD ROCm / 
 
 ## One-Line Run / 一键跑分
 
-### macOS & Linux (auto-detects Apple Silicon Metal / NVIDIA CUDA / CPU)
+### PyPI / `uvx` (Recommended — zero repo clone, no shell script needed)
 
+```bash
+# CPU (Linux / Windows) or Apple Silicon GPU (macOS Metal)
+pip install "juzhen-bench[cpu]" && juzhen-bench
+
+# NVIDIA GPU (CUDA 12, Linux / Windows)
+pip install "juzhen-bench[cu12]" && juzhen-bench
+```
+
+Or run in a disposable sandbox with [`uv`](https://docs.astral.sh/uv/) (nothing stays installed):
+
+```bash
+uvx --from "juzhen-bench[cpu]" juzhen-bench          # Apple Silicon Metal / CPU
+uvx --from "juzhen-bench[cu12]" juzhen-bench         # NVIDIA CUDA 12 GPU
+```
+
+### Shell One-Liner (auto-detects Apple Silicon Metal / NVIDIA CUDA / CPU)
+
+macOS & Linux:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash
 ```
 
-Pass flags after `--` (e.g., force CPU or show detailed latencies):
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash -s -- --device cpu
-curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash -s -- --verbose
-```
-
-### Windows (PowerShell — auto-detects NVIDIA CUDA / CPU)
-
+Windows (PowerShell):
 ```powershell
 irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
 ```
 
-Force CPU or AMD ROCm 7 on Windows:
-
-```powershell
-$env:JUZHEN_BENCH_DEVICE="cpu"; irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
-$env:JUZHEN_BENCH_BACKEND="rocm"; irm https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.ps1 | iex
+Pass flags after `--` on macOS/Linux (e.g., `--device cpu`, `--verbose`, `--json out.json`):
+```bash
+curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash -s -- --device cpu
+curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/scripts/bench.sh | bash -s -- --verbose
 ```
-
-> Both scripts create an isolated cached virtual environment (`~/.cache/juzhen-bench` on macOS/Linux, `%LOCALAPPDATA%\juzhen-bench` on Windows), install the right `pyjuzhen` wheel for your hardware without touching your system Python, and run the benchmark immediately.
 
 ### Google Colab
 

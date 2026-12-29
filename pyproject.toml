@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,11 +8,34 @@ version = "0.1.0"
 description = "Cross-platform ML benchmark suite (CPU / CUDA / ROCm / Metal) powered by Juzhen"
 readme = "README.md"
 requires-python = ">=3.9"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+keywords = ["machine-learning", "benchmark", "gpu", "cuda", "metal", "rocm", "juzhen", "transformer", "jvp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Benchmark",
+]
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
 cpu = ["pyjuzhen>=0.1.2"]
 cu12 = ["pyjuzhen-cu12>=0.1.2"]
+rocm7 = ["pyjuzhen-rocm7>=0.1.2"]
+
+[project.urls]
+Homepage = "https://github.com/anewgithubname/juzhen-bench"
+Repository = "https://github.com/anewgithubname/juzhen-bench"
+Juzhen = "https://github.com/anewgithubname/Juzhen"
 
 [project.scripts]
 juzhen-bench = "juzhen_bench.cli:main"

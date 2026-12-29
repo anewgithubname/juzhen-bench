@@ -1,7 +1,11 @@
 """Score aggregation and formatted reporting for juzhen-bench."""
 
-from typing import Dict, List
-from .tasks import TaskResult
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Dict, List
+
+if TYPE_CHECKING:
+    from .tasks import TaskResult
 
 CATEGORY_META = [
     ("basic", "Basic / 基础 (GEMM & JVP)", 20.0),
