@@ -3,8 +3,9 @@
 
 Design:
   - Clean warm Xuan paper (宣纸) scroll — no splatter/splash blobs
-  - Three colored calligraphic brushstrokes per row (Black / Grey / Red) with 3-slice 飞白 dry-brush tips
-  - Master brush calligraphy 「矩」 in the lower-right open space (留白)
+  - Each row is composed of three colored calligraphic brushstrokes (Black / Grey / Red)
+    with feathered 飞白 dry-brush ink texture on BOTH ends so joints interweave smoothly
+  - Master brush calligraphy 「矩」 + red chop seal in the lower-right open space (留白)
 """
 
 from pathlib import Path
@@ -92,7 +93,6 @@ def make_clean_xuan_paper(w_px: int, h_px: int, seed: int = 11) -> np.ndarray:
     grad = 0.58 * yn + 0.42 * xn
     rgb = c_top[None, None, :] * (1.0 - grad[:, :, None]) + c_bot[None, None, :] * grad[:, :, None]
 
-    # Ultra-subtle handmade paper texture
     grain = rng.normal(0.0, 0.0045, size=(h_px, w_px)).astype(np.float32)
     fibers = rng.normal(0.0, 0.0028, size=(h_px, 1)).astype(np.float32)
     rgb = np.clip(rgb + grain[:, :, None] + fibers[:, :, None], 0.0, 1.0)
@@ -108,55 +108,181 @@ def _resize_alpha(alpha_2d: np.ndarray, target_w: int, target_h: int) -> np.ndar
     return np.asarray(im, dtype=np.float32) / 255.0
 
 
-def build_three_slice_stroke(
-    stroke_alpha: np.ndarray,
+def _normalize_stroke_template(alpha: np.ndarray) -> np.ndarray:
+    """Level and vertically center a stroke template (trimming protruding left ear) so any two segments align smoothly."""
+    sh, sw = alpha.shape
+    # Use clean horizontal body + full 飞白 dry-brush tail (columns 16%..100%)
+    body_tail = alpha[:, int(round(sw * 0.16)):]
+    # Compute vertical bounds of the solid ink core (first half of body_tail)
+    core = body_tail[:, :body_tail.shape[1] // 2]
+    row_mass = core.mean(axis=1)
+    active = np.where(row_mass > 0.04)[0]
+    y0, y1 = max(0, active.min() - 4), min(sh, active.max() + 5)
+    cropped = body_tail[y0:y1, :]
+    # Level slight vertical tilt by measuring left-core vs right-core ink centroid and shifting columns gently
+    ch, cw = cropped.shape
+    yy = np.arange(ch, dtype=np.float32)
+    left_c = cropped[:, :max(1, cw // 5)].mean(axis=1)
+    right_c = cropped[:, int(cw * 0.45):int(cw * 0.65)].mean(axis=1)
+    yc_l = float((yy * left_c).sum() / max(left_c.sum(), 1e-6))
+    yc_r = float((yy * right_c).sum() / max(right_c.sum(), 1e-6))
+    target_yc = (ch - 1) * 0.5
+    out = np.zeros_like(cropped)
+    for x in range(cw):
+        t = min(1.0, x / max(cw * 0.55, 1.0))
+        yc = yc_l * (1.0 - t) + yc_r * t
+        shift = int(round(target_yc - yc))
+        if shift == 0:
+            out[:, x] = cropped[:, x]
+        elif shift > 0:
+            out[shift:, x] = cropped[:ch - shift, x]
+        else:
+            out[:ch + shift, x] = cropped[-shift:, x]
+    return out
+
+
+def _concat_crossfade(a: np.ndarray, b: np.ndarray, fade_px: int) -> np.ndarray:
+    """Concatenate two 2D alpha masks horizontally with a smooth linear crossfade overlap."""
+    ov = min(fade_px, a.shape[1] // 2, b.shape[1] // 2)
+    if ov <= 1:
+        return np.concatenate([a, b], axis=1)
+    t = np.linspace(0.0, 1.0, ov, dtype=np.float32)[None, :]
+    mid = a[:, -ov:] * (1.0 - t) + b[:, :ov] * t
+    return np.concatenate([a[:, :-ov], mid, b[:, ov:]], axis=1)
+
+
+def build_double_ended_stroke(
+    norm_stroke: np.ndarray,
     target_w_px: int,
     target_h_px: int,
-    color_hex: str,
-    keep_entry: bool = True,
-    keep_tail: bool = True,
+    left_tail_ratio: float = 0.55,
+    right_tail_ratio: float = 1.0,
 ) -> np.ndarray:
-    """3-slice scale a real calligraphic brushstroke so 起笔 and 飞白 bristles stay razor-sharp."""
-    sh, sw = stroke_alpha.shape
-    # Inner segments skip the protruding left 起笔 ear so 3 colored strokes align along a smooth horizontal baseline
-    x_start = 0 if keep_entry else int(round(sw * 0.14))
-    src = stroke_alpha[:, x_start:]
-    sh, sw = src.shape
+    """Build a single-channel [0, 1] alpha mask with seamless dry-brush 飞白 ink texture on BOTH ends.
+
+    Uses a pure horizontal mirror of the right tail paired with the matching-thickness uniform belly
+    and crossfaded seams so there is zero internal thickness step.
+    """
+    sh, sw = norm_stroke.shape
     scale = target_h_px / float(sh)
 
-    s_l = int(round(sw * (0.14 if keep_entry else 0.08)))
-    s_r = int(round(sw * 0.66))
+    # Uniform-thickness middle belly [25% .. 60%] meets the right tail [60% .. 100%] seamlessly
+    b_start = int(round(sw * 0.25))
+    split = int(round(sw * 0.60))
+    belly_half = norm_stroke[:, b_start:split]
+    # Make belly symmetric (mirrored left-to-right then right-to-left) so BOTH ends match tail_r_src[:, 0] identically!
+    belly_sym = _concat_crossfade(belly_half[:, ::-1], belly_half, fade_px=max(8, belly_half.shape[1] // 4))
+    tail_r_src = norm_stroke[:, split:]
+    tail_l_src = tail_r_src[:, ::-1]
 
-    cap_l = src[:, :max(2, s_l)]
-    belly = src[:, max(2, s_l):s_r]
-    cap_r = src[:, s_r:] if keep_tail else src[:, s_r:int(round(sw * 0.80))]
+    nat_r = max(2, int(round(tail_r_src.shape[1] * scale * right_tail_ratio)))
+    nat_l = max(2, int(round(tail_l_src.shape[1] * scale * left_tail_ratio)))
 
-    nat_l = max(2, int(round(cap_l.shape[1] * scale)))
-    nat_r = max(2, int(round(cap_r.shape[1] * scale)))
-
-    if target_w_px <= nat_l + nat_r + 2:
-        if target_w_px <= 14:
-            alpha = _resize_alpha(src[:, int(sw * 0.05):int(sw * 0.78)], target_w_px, target_h_px)
-        else:
-            frac_l = nat_l / float(nat_l + nat_r)
-            wl = max(2, int(round(target_w_px * frac_l * 0.70)))
-            wr = max(2, int(round(target_w_px * (1.0 - frac_l) * 0.82)))
-            wb = max(1, target_w_px - wl - wr)
-            a_l = _resize_alpha(cap_l, wl, target_h_px)
-            a_b = _resize_alpha(belly, wb, target_h_px)
-            a_r = _resize_alpha(cap_r, wr, target_h_px)
-            alpha = np.concatenate([a_l, a_b, a_r], axis=1)
+    if target_w_px <= nat_l + nat_r + 4:
+        if target_w_px <= 10:
+            alpha = _resize_alpha(belly_sym, target_w_px, target_h_px)
+            if target_w_px >= 4:
+                alpha[:, 0] *= 0.65
+                alpha[:, -1] *= 0.65
+            return alpha
+        total_t = nat_l + nat_r
+        wl = max(2, int(round(target_w_px * (nat_l / total_t) * 0.80)))
+        wr = max(2, int(round(target_w_px * (nat_r / total_t) * 0.80)))
+        wb = max(2, target_w_px - wl - wr)
     else:
-        wb = target_w_px - nat_l - nat_r
-        a_l = _resize_alpha(cap_l, nat_l, target_h_px)
-        a_b = _resize_alpha(belly, wb, target_h_px)
-        a_r = _resize_alpha(cap_r, nat_r, target_h_px)
-        alpha = np.concatenate([a_l, a_b, a_r], axis=1)
+        wl, wr = nat_l, nat_r
+        wb = target_w_px - wl - wr
 
-    rgb = _hex_to_rgb01(color_hex)
-    rgba = np.zeros((alpha.shape[0], alpha.shape[1], 4), dtype=np.float32)
-    rgba[:, :, :3] = rgb[None, None, :]
-    rgba[:, :, 3] = np.clip(alpha * 0.96, 0.0, 1.0)
+    ov = min(6, max(2, wb // 3))
+    a_l = _resize_alpha(tail_l_src, wl + ov // 2, target_h_px)
+    a_b = _resize_alpha(belly_sym, wb + ov, target_h_px)
+    a_r = _resize_alpha(tail_r_src, wr + ov // 2, target_h_px)
+
+    joined = _concat_crossfade(_concat_crossfade(a_l, a_b, fade_px=ov), a_r, fade_px=ov)
+    if joined.shape[1] != target_w_px:
+        joined = _resize_alpha(joined, target_w_px, target_h_px)
+    return np.clip(joined, 0.0, 1.0)
+
+
+def render_three_segment_bar(
+    norm_strokes: list[np.ndarray],
+    row_idx: int,
+    w_c_px: int,
+    w_n_px: int,
+    w_g_px: int,
+    h_px: int,
+    lead_l_px: int,
+    tail_r_px: int,
+) -> np.ndarray:
+    """Composite 3 double-ended calligraphic ink strokes (Black / Grey / Red) smoothly onto one RGBA buffer.
+
+    Every segment has authentic dry-brush 飞白 ink trails on BOTH ends; adjacent segments interlock
+    with a gentle wet-ink bristle overlap so transitions are silky and completely free of hard seams.
+    """
+    total_w = lead_l_px + w_c_px + w_n_px + w_g_px + tail_r_px
+    total_w = max(12, total_w)
+
+    # Choose stroke template per row so all 3 segments share identical stroke thickness & baseline
+    s_base = norm_strokes[row_idx % len(norm_strokes)]
+    s_alt = norm_strokes[(row_idx + 1) % len(norm_strokes)]
+
+    # Overlap width between adjacent colored strokes so their feathered 飞白 ends weave together naturally
+    ov_cn = min(max(4, int(round(h_px * 0.28))), max(2, min(w_c_px, w_n_px) // 2))
+    ov_ng = min(max(4, int(round(h_px * 0.28))), max(2, min(w_n_px, w_g_px) // 2))
+
+    # Segment 1 (Black): starts at 0 (includes left dry-brush ink entry), extends slightly into Grey
+    x1_0 = 0
+    w1 = max(4, lead_l_px + w_c_px + ov_cn // 2)
+    a1 = build_double_ended_stroke(
+        s_base, w1, h_px,
+        left_tail_ratio=0.58 if lead_l_px > 6 else 0.28,
+        right_tail_ratio=0.40 if w_c_px > 18 else 0.22,
+    )
+
+    # Segment 2 (Grey): feathered left meets Black, feathered right meets Red
+    x2_0 = max(0, lead_l_px + w_c_px - ov_cn // 2)
+    w2 = max(4, w_n_px + ov_cn // 2 + ov_ng // 2)
+    a2 = build_double_ended_stroke(
+        s_alt, w2, h_px,
+        left_tail_ratio=0.38 if w_n_px > 18 else 0.20,
+        right_tail_ratio=0.40 if w_n_px > 18 else 0.20,
+    )
+
+    # Segment 3 (Red): feathered left meets Grey, dramatic full 飞白 bristle tail on the right
+    x3_0 = max(0, lead_l_px + w_c_px + w_n_px - ov_ng // 2)
+    w3 = max(4, total_w - x3_0)
+    a3 = build_double_ended_stroke(
+        s_base, w3, h_px,
+        left_tail_ratio=0.38 if w_g_px > 18 else 0.20,
+        right_tail_ratio=0.95 if tail_r_px > 10 else 0.45,
+    )
+
+    # Place each segment's alpha mask on the full-row canvas
+    m1 = np.zeros((h_px, total_w), dtype=np.float32)
+    m2 = np.zeros((h_px, total_w), dtype=np.float32)
+    m3 = np.zeros((h_px, total_w), dtype=np.float32)
+
+    m1[:, x1_0:min(total_w, x1_0 + w1)] = a1[:, :min(w1, total_w - x1_0)]
+    m2[:, x2_0:min(total_w, x2_0 + w2)] = a2[:, :min(w2, total_w - x2_0)]
+    m3[:, x3_0:min(total_w, x3_0 + w3)] = a3[:, :min(w3, total_w - x3_0)]
+
+    # Smooth wet-ink Porter-Duff-style weighted blending where bristles overlap (no abrupt edge!)
+    c1 = _hex_to_rgb01(COLORS["black"])
+    c2 = _hex_to_rgb01(COLORS["grey"])
+    c3 = _hex_to_rgb01(COLORS["red"])
+
+    # Combine alpha smoothly (screen-like ink union so overlapping bristles feel like wet pigment mixing)
+    a_tot = 1.0 - (1.0 - m1) * (1.0 - m2) * (1.0 - m3)
+    w_sum = np.maximum(m1 + m2 + m3, 1e-6)
+    rgb = (
+        c1[None, None, :] * m1[:, :, None]
+        + c2[None, None, :] * m2[:, :, None]
+        + c3[None, None, :] * m3[:, :, None]
+    ) / w_sum[:, :, None]
+
+    rgba = np.zeros((h_px, total_w, 4), dtype=np.float32)
+    rgba[:, :, :3] = np.clip(rgb, 0.0, 1.0)
+    rgba[:, :, 3] = np.clip(a_tot * 0.96, 0.0, 1.0)
     return rgba
 
 
@@ -184,8 +310,10 @@ def draw_cinnabar_seal(ax, cx: float, cy: float, size: float, char: str = "矩")
 def render_chart(out_path: Path) -> None:
     repo = out_path.parent.parent
     brush_dir = repo / "assets" / "brushes"
-    strokes = [
-        np.asarray(Image.open(brush_dir / f"stroke_{i}.png").convert("RGBA"), dtype=np.float32)[:, :, 3] / 255.0
+    norm_strokes = [
+        _normalize_stroke_template(
+            np.asarray(Image.open(brush_dir / f"stroke_{i}.png").convert("RGBA"), dtype=np.float32)[:, :, 3] / 255.0
+        )
         for i in range(3)
     ]
     ju_alpha = np.asarray(Image.open(brush_dir / "calligraphy_ju.png").convert("RGBA"), dtype=np.float32)[:, :, 3] / 255.0
@@ -216,7 +344,6 @@ def render_chart(out_path: Path) -> None:
     )
     ax.add_patch(card_clip)
 
-    # Clean handmade Xuan paper (NO splatter blobs or droplets)
     tex = make_clean_xuan_paper(int(fig_w * 150), int(fig_h * 150), seed=11)
     im = ax.imshow(tex, extent=[pad, pad + card_w, pad, pad + card_h], origin="upper", zorder=1.1)
     im.set_clip_path(card_clip)
@@ -237,7 +364,6 @@ def render_chart(out_path: Path) -> None:
     left_m = 0.54
     right_m = fig_w - 0.54
 
-    # Title (clean, no duplicate red chop here since the bold calligraphy 「矩」 anchors bottom-right)
     y_title = fig_h - 0.60
     ax.text(
         left_m, y_title, "Juzhen-Bench Leaderboard",
@@ -251,21 +377,24 @@ def render_chart(out_path: Path) -> None:
         family=font_sans, va="center", ha="left", zorder=4,
     )
 
-    # Legend with mini real calligraphic ink-stroke swatches!
+    # Legend with double-ended mini calligraphic strokes
     legend_items = [
-        ("Core Ops (20)", COLORS["black"], 6.86, 0),
-        ("Classic Nets (20)", COLORS["grey"], 8.46, 1),
-        ("Generative (60)", COLORS["red"], 10.22, 2),
+        ("Core Ops (20)", COLORS["black"], 6.84, 0),
+        ("Classic Nets (20)", COLORS["grey"], 8.44, 1),
+        ("Generative (60)", COLORS["red"], 10.20, 2),
     ]
     for label, col, lx, s_idx in legend_items:
-        swatch = build_three_slice_stroke(strokes[s_idx], 70, 22, col, keep_tail=True)
+        sw_a = build_double_ended_stroke(norm_strokes[s_idx], 84, 24, left_tail_ratio=0.45, right_tail_ratio=0.75)
+        sw_img = np.zeros((sw_a.shape[0], sw_a.shape[1], 4), dtype=np.float32)
+        sw_img[:, :, :3] = _hex_to_rgb01(col)[None, None, :]
+        sw_img[:, :, 3] = sw_a * 0.96
         ax.imshow(
-            swatch,
-            extent=[lx, lx + 0.30, y_title - 0.065, y_title + 0.065],
+            sw_img,
+            extent=[lx, lx + 0.32, y_title - 0.065, y_title + 0.065],
             origin="upper", interpolation="bilinear", zorder=4,
         )
         ax.text(
-            lx + 0.35, y_title, label,
+            lx + 0.37, y_title, label,
             color=COLORS["black"], fontsize=9.2, fontweight="medium",
             family=font_sans, va="center", ha="left", zorder=4,
         )
@@ -275,7 +404,7 @@ def render_chart(out_path: Path) -> None:
 
     x_rank = 0.65
     x_label = 1.00
-    x_bar_left = 4.22
+    x_bar_left = 4.28
     x_bar_right = 9.95
     bar_span = x_bar_right - x_bar_left
     max_val = 14500.0
@@ -325,8 +454,7 @@ def render_chart(out_path: Path) -> None:
     ax.text(right_m, y_sep - 0.055, "↓ CPU", color=COLORS["dim"], fontsize=7.6,
             fontweight="semibold", family=font_sans, va="top", ha="right", zorder=4)
 
-    # Render each row as 3 consecutive differently-colored calligraphic brushstrokes (Black -> Grey -> Red)
-    bar_h = 0.34  # slightly taller box since brushstroke alpha has subtle top/bottom taper
+    bar_h = 0.285
     px_per_in = 220
     bar_h_px = int(round(bar_h * px_per_in))
 
@@ -358,41 +486,33 @@ def render_chart(out_path: Path) -> None:
             ),
         )
 
-        total_w = max(0.045, (total / max_val) * bar_span)
+        total_w = max(0.055, (total / max_val) * bar_span)
         seg_sum = c_sc + n_sc + g_sc
         w_c = (c_sc / seg_sum) * total_w
         w_n = (n_sc / seg_sum) * total_w
         w_g = (g_sc / seg_sum) * total_w
 
-        # Draw 3 distinct colored calligraphic strokes (Core Ops Black -> Classic Nets Grey -> Generative Red)
-        # Segment 1 carries the bold left 起笔; segments 2 & 3 continue smoothly along the same horizontal stroke line
-        # with crisp dry-brush overlap, and Segment 3 sweeps out into dramatic 飞白 bristle hairlines.
-        segments = [
-            (x_bar_left, w_c, COLORS["black"], strokes[idx % 3], True, False),
-            (x_bar_left + w_c, w_n, COLORS["grey"], strokes[(idx + 1) % 3], False, False),
-            (x_bar_left + w_c + w_n, w_g, COLORS["red"], strokes[(idx + 2) % 3], False, True),
-        ]
+        # Add subtle left dry-brush ink entry (starting right at x_bar_left) & right 飞白 exit
+        lead_l_in = 0.08 if idx < 5 else (0.04 if idx == 5 else 0.0)
+        tail_r_in = min(0.26, max(0.10, x_bar_right + 0.22 - (x_bar_left + total_w))) if idx < 5 else (0.07 if idx == 5 else 0.02)
 
-        for s_idx, (sx, sw_in, col, tmpl, is_first, is_last) in enumerate(segments):
-            if is_last and idx < 5:
-                tail_ext = min(0.24, max(0.08, x_bar_right + 0.18 - (sx + sw_in)))
-                draw_w = sw_in + max(0.0, tail_ext)
-            elif not is_last and sw_in > 0.07:
-                draw_w = sw_in + 0.05
-            else:
-                draw_w = max(0.015, sw_in)
+        w_c_px = max(3, int(round(w_c * px_per_in)))
+        w_n_px = max(3, int(round(w_n * px_per_in)))
+        w_g_px = max(4, int(round(w_g * px_per_in)))
+        lead_l_px = int(round(lead_l_in * px_per_in))
+        tail_r_px = int(round(tail_r_in * px_per_in))
 
-            w_px = max(8, int(round(draw_w * px_per_in)))
-            stroke_img = build_three_slice_stroke(
-                tmpl, w_px, bar_h_px, col,
-                keep_entry=is_first, keep_tail=is_last,
-            )
-            ax.imshow(
-                stroke_img,
-                extent=[sx, sx + draw_w, y - bar_h / 2, y + bar_h / 2],
-                origin="upper", interpolation="bilinear",
-                zorder=3.0 + s_idx * 0.05,
-            )
+        bar_rgba = render_three_segment_bar(
+            norm_strokes, idx, w_c_px, w_n_px, w_g_px, bar_h_px, lead_l_px, tail_r_px
+        )
+        # Anchor the solid visual body right at x_bar_left (allowing tiny left dry-brush wisps slightly left of 0 line)
+        x_draw_left = x_bar_left - lead_l_in * 0.45
+        draw_total_w = bar_rgba.shape[1] / float(px_per_in)
+        ax.imshow(
+            bar_rgba,
+            extent=[x_draw_left, x_draw_left + draw_total_w, y - bar_h / 2, y + bar_h / 2],
+            origin="upper", interpolation="bilinear", zorder=3,
+        )
 
         score_str = f"~{total:,.0f}*" if starred else f"{total:,.1f}"
         mult_str = f"{total / 100.0:.1f}×"
@@ -408,7 +528,7 @@ def render_chart(out_path: Path) -> None:
             va="center", ha="right", family=font_mono, zorder=4,
         )
 
-    # Authentic master brush-written 「矩」 in the serene lower-right 留白 negative space
+    # Authentic master brush-written 「矩」 + small red chop in the lower-right 留白
     ju_h = 1.62
     ju_w = ju_h * (ju_alpha.shape[1] / float(ju_alpha.shape[0]))
     ju_cx = 8.48
@@ -421,7 +541,6 @@ def render_chart(out_path: Path) -> None:
         extent=[ju_cx - ju_w / 2, ju_cx + ju_w / 2, ju_cy - ju_h / 2, ju_cy + ju_h / 2],
         origin="upper", interpolation="bilinear", zorder=3.5,
     )
-    # Traditional small red artist seal tucked beside the lower-right foot of 「矩」
     draw_cinnabar_seal(ax, cx=ju_cx + ju_w / 2 + 0.16, cy=ju_cy - ju_h / 2 + 0.20, size=0.25, char="矩")
 
     ax.text(

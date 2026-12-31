@@ -76,8 +76,12 @@ def _resize_alpha(alpha_2d: np.ndarray, target_w: int, target_h: int) -> np.ndar
     return np.asarray(im, dtype=np.float32) / 255.0
 
 
-def tint_stroke(stroke_alpha: np.ndarray, target_w_px: int, target_h_px: int, color_hex: str) -> np.ndarray:
-    alpha = _resize_alpha(stroke_alpha, target_w_px, target_h_px)
+def tint_stroke(norm_stroke: np.ndarray, target_w_px: int, target_h_px: int, color_hex: str) -> np.ndarray:
+    from render_leaderboard import build_double_ended_stroke
+    alpha = build_double_ended_stroke(
+        norm_stroke, target_w_px, target_h_px,
+        left_tail_ratio=0.45, right_tail_ratio=0.85,
+    )
     rgb = _hex_to_rgb01(color_hex)
     rgba = np.zeros((alpha.shape[0], alpha.shape[1], 4), dtype=np.float32)
     rgba[:, :, :3] = rgb[None, None, :]
@@ -344,10 +348,16 @@ def render_banner_png(out_path: Path, strokes: list[np.ndarray], ju_alpha: np.nd
 
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from render_leaderboard import _normalize_stroke_template
+
     repo = Path(__file__).resolve().parent.parent
     brush_dir = repo / "assets" / "brushes"
     strokes = [
-        np.asarray(Image.open(brush_dir / f"stroke_{i}.png").convert("RGBA"), dtype=np.float32)[:, :, 3] / 255.0
+        _normalize_stroke_template(
+            np.asarray(Image.open(brush_dir / f"stroke_{i}.png").convert("RGBA"), dtype=np.float32)[:, :, 3] / 255.0
+        )
         for i in range(3)
     ]
     ju_alpha = np.asarray(Image.open(brush_dir / "calligraphy_ju.png").convert("RGBA"), dtype=np.float32)[:, :, 3] / 255.0
