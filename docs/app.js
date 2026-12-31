@@ -454,6 +454,11 @@ const I18N = {
     lb_footnote: "* M5 Pro CPU normalized over 90/100 active weight (macOS wheel binds Conv2d to Metal).",
     lb_download_png: "PNG",
     lb_submit: "Submit score →",
+    btn_submit_score: "+ Submit Score",
+    modal_title: "Submit Score",
+    modal_label: "Paste your juzhen-bench output (or JSON)",
+    modal_note: "Opens a pre-filled GitHub Issue",
+    modal_submit: "Submit on GitHub →",
     sec_tasks: "Benchmark Tasks",
     sec_tasks_hint: "Click any task to view Juzhen implementation",
     code_label: "Code",
@@ -511,6 +516,11 @@ const I18N = {
     lb_footnote: "* M5 Pro CPU 按 90/100 有效权重归一化（macOS 版 Conv2d 绑定在 Metal GPU）。",
     lb_download_png: "下载 PNG",
     lb_submit: "提交成绩 →",
+    btn_submit_score: "+ 提交成绩",
+    modal_title: "提交跑分成绩",
+    modal_label: "粘贴你的 juzhen-bench 终端输出（或 JSON）",
+    modal_note: "将打开预填好的 GitHub Issue",
+    modal_submit: "通过 GitHub 提交 →",
     sec_tasks: "跑分项目",
     sec_tasks_hint: "点击任意项目查看 Juzhen 关键实现",
     code_label: "实现",
@@ -951,6 +961,106 @@ function init() {
       copyBtn.classList.remove("copied");
       copyBtn.textContent = I18N[state.lang].btn_copy;
     }, 1600);
+  });
+
+  // Submit Score modal
+  const modal = document.getElementById("submit-modal");
+  const textarea = document.getElementById("submit-output");
+  const detectedBox = document.getElementById("modal-detected");
+  const detectedHw = document.getElementById("detected-hw");
+  const detectedScore = document.getElementById("detected-score");
+
+  function parseBenchOutput(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return null;
+    // Try JSON first
+    if (trimmed.startsWith("{")) {
+      try {
+        const obj = JSON.parse(trimmed);
+        const sys = obj.system || {};
+        const devType = (sys.device || "").toUpperCase();
+        const hw = devType === "GPU" ? sys.gpu || sys.cpu : sys.cpu || sys.gpu;
+        const backend = sys.backend || devType.toLowerCase();
+        const total = obj.summary?.total_score;
+        if (hw || total) {
+          return {
+            hw: hw || "Unknown Hardware",
+            backend: backend || "",
+            total: typeof total === "number" ? fmtNum(total) : "",
+          };
+        }
+      } catch {
+        // Fall back to text regex
+      }
+    }
+    let hw = "";
+    let backend = "";
+    let total = "";
+    const headerMatch = trimmed.match(/juzhen-bench\s*\|\s*(GPU|CPU):\s*(.+?)\s*\(([^)]+)\)/i);
+    if (headerMatch) {
+      hw = headerMatch[2].trim();
+      backend = headerMatch[3].trim();
+    } else {
+      const gpuLine = trimmed.match(/^\s*GPU\s*:\s*(.+)$/m);
+      const cpuLine = trimmed.match(/^\s*CPU\s*:\s*(.+)$/m);
+      const devLine = trimmed.match(/Device tested\s*:\s*(GPU|CPU)\s*\(backend:\s*([^,)]+)/i);
+      if (devLine) {
+        backend = devLine[2].trim();
+        hw = devLine[1].toUpperCase() === "GPU" ? (gpuLine?.[1] || "").trim() : (cpuLine?.[1] || "").trim();
+      }
+    }
+    const totalMatch = trimmed.match(/(?:Total|FINAL SCORE[^:]*):\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    if (totalMatch) total = totalMatch[1];
+    if (!hw && !total) return null;
+    return { hw, backend, total };
+  }
+
+  function updateDetectedPreview() {
+    const parsed = parseBenchOutput(textarea.value);
+    if (!parsed) {
+      detectedBox.classList.remove("visible");
+      return;
+    }
+    detectedHw.textContent = parsed.hw
+      ? `${parsed.hw}${parsed.backend ? ` (${parsed.backend})` : ""}`
+      : parsed.backend || "juzhen-bench";
+    detectedScore.textContent = parsed.total ? `Total: ${parsed.total}` : "";
+    detectedBox.classList.add("visible");
+  }
+
+  function openSubmitModal() {
+    modal.classList.add("open");
+    textarea.focus();
+  }
+
+  function closeSubmitModal() {
+    modal.classList.remove("open");
+  }
+
+  document.getElementById("open-submit-btn").addEventListener("click", openSubmitModal);
+  document.getElementById("footer-submit-btn").addEventListener("click", openSubmitModal);
+  document.getElementById("close-submit-btn").addEventListener("click", closeSubmitModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeSubmitModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("open")) closeSubmitModal();
+  });
+  textarea.addEventListener("input", updateDetectedPreview);
+
+  document.getElementById("confirm-submit-btn").addEventListener("click", () => {
+    const raw = textarea.value.trim();
+    const parsed = parseBenchOutput(raw);
+    const title = parsed?.hw
+      ? `[Score] ${parsed.hw}${parsed.backend ? ` (${parsed.backend})` : ""}${parsed.total ? ` — ${parsed.total}` : ""}`
+      : "[Score] Add my hardware result";
+    const body = raw
+      ? `### Hardware Score Submission\n\n\`\`\`\n${raw.slice(0, 6000)}\n\`\`\`\n`
+      : "Paste your `juzhen-bench` output below:\n\n```\n\n```\n";
+    const issueUrl =
+      "https://github.com/anewgithubname/juzhen-bench/issues/new?" +
+      new URLSearchParams({ title, body }).toString();
+    window.open(issueUrl, "_blank", "noopener");
   });
 
   renderLeaderboard();
