@@ -8,6 +8,7 @@ https://en.wikipedia.org/wiki/Traditional_colors_of_Japan
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
@@ -51,8 +52,20 @@ RANK_COLORS = {
 }
 
 
+def _pick_font(candidates: list[str], fallback: str) -> str:
+    available = {f.name for f in fm.fontManager.ttflist}
+    for name in candidates:
+        if name in available:
+            return name
+    return fallback
+
+
 def render_chart(out_path: Path) -> None:
-    plt.rcParams["font.family"] = "DejaVu Sans"
+    font_title = _pick_font(["IBM Plex Serif", "Inter Display", "Inter"], "DejaVu Serif")
+    font_sans = _pick_font(["IBM Plex Sans", "Inter", "Helvetica Neue"], "DejaVu Sans")
+    font_mono = _pick_font(["IBM Plex Mono", "JetBrains Mono", "SF Mono"], "DejaVu Sans Mono")
+
+    plt.rcParams["font.family"] = font_sans
     plt.rcParams["axes.unicode_minus"] = False
 
     n = len(DEVICES)
@@ -74,45 +87,46 @@ def render_chart(out_path: Path) -> None:
     )
     ax.add_patch(card)
 
-    # Title & subtitle
+    # Title & subtitle (refined editorial serif title + clean humanist sans subtitle)
     ax.text(
-        0.045, 0.924, "JUZHEN-BENCH  LEADERBOARD",
-        color=COLORS["text"], fontsize=16.5, fontweight="bold",
-        va="center", ha="left",
+        0.045, 0.924, "Juzhen-Bench Leaderboard",
+        color=COLORS["text"], fontsize=18.5, fontweight="semibold",
+        family=font_title, va="center", ha="left",
     )
     ax.text(
-        0.045, 0.883,
-        "Cross-Platform ML Benchmark  ·  Reference CPU = 100  ·  Higher is Faster",
-        color=COLORS["muted"], fontsize=9.8, va="center", ha="left",
+        0.045, 0.880,
+        "Cross-Platform ML Performance  ·  Reference CPU = 100  ·  Higher is Faster",
+        color=COLORS["muted"], fontsize=9.6, fontweight="normal",
+        family=font_sans, va="center", ha="left",
     )
 
-    # Stacked category legend (top-right, cleanly spaced and right-aligned)
+    # Stacked category legend (top-right, cleanly spaced and flush with right edge)
     legend_items = [
-        ("Core Ops (20)", COLORS["core_ops"], 0.548),
-        ("Classic Nets (20)", COLORS["classic_nets"], 0.680),
-        ("Generative (60)", COLORS["generative"], 0.832),
+        ("Core Ops (20)", COLORS["core_ops"], 0.588),
+        ("Classic Nets (20)", COLORS["classic_nets"], 0.715),
+        ("Generative (60)", COLORS["generative"], 0.855),
     ]
     ly = 0.922
     for label, col, lx in legend_items:
         pill = FancyBboxPatch(
-            (lx, ly - 0.0085), 0.014, 0.017,
+            (lx, ly - 0.008), 0.013, 0.016,
             boxstyle="round,pad=0.0,rounding_size=0.004",
             facecolor=col, edgecolor="none",
         )
         ax.add_patch(pill)
         ax.text(
-            lx + 0.020, ly, label,
-            color=COLORS["text"], fontsize=9.0, fontweight="normal",
-            va="center", ha="left",
+            lx + 0.019, ly, label,
+            color=COLORS["text"], fontsize=9.2, fontweight="medium",
+            family=font_sans, va="center", ha="left",
         )
 
     # Subtle header divider
-    ax.plot([0.045, 0.955], [0.852, 0.852], color=COLORS["border"], linewidth=0.9)
+    ax.plot([0.045, 0.955], [0.850, 0.850], color=COLORS["border"], linewidth=0.9)
 
     # Bar plot geometry
     x_rank = 0.054
     x_label = 0.084
-    x_bar_left = 0.360
+    x_bar_left = 0.352
     x_bar_right = 0.835
     bar_span = x_bar_right - x_bar_left
     max_val = 14500.0
@@ -130,21 +144,21 @@ def render_chart(out_path: Path) -> None:
     y_top_grid = ys[0] + 0.032
 
     # Column header labels
-    y_col_hdr = 0.824
+    y_col_hdr = 0.823
     ax.text(
-        x_label, y_col_hdr, "Hardware",
-        color=COLORS["dim"], fontsize=8.3, fontweight="bold",
-        va="center", ha="left",
+        x_label, y_col_hdr, "HARDWARE",
+        color=COLORS["dim"], fontsize=8.0, fontweight="semibold",
+        family=font_sans, va="center", ha="left",
     )
     ax.text(
-        0.903, y_col_hdr, "Score",
-        color=COLORS["dim"], fontsize=8.3, fontweight="bold",
-        va="center", ha="right",
+        0.903, y_col_hdr, "SCORE",
+        color=COLORS["dim"], fontsize=8.0, fontweight="semibold",
+        family=font_sans, va="center", ha="right",
     )
     ax.text(
-        0.955, y_col_hdr, "vs CPU",
-        color=COLORS["dim"], fontsize=8.3, fontweight="bold",
-        va="center", ha="right",
+        0.955, y_col_hdr, "VS CPU",
+        color=COLORS["dim"], fontsize=8.0, fontweight="semibold",
+        family=font_sans, va="center", ha="right",
     )
 
     # Vertical gridlines & axis ticks
@@ -160,8 +174,8 @@ def render_chart(out_path: Path) -> None:
         lbl = "0" if t == 0 else f"{t // 1000}k"
         ax.text(
             xt, y_bottom_grid - 0.013, lbl,
-            color=COLORS["dim"], fontsize=8.4, va="top", ha="center",
-            family="DejaVu Sans Mono",
+            color=COLORS["dim"], fontsize=8.4, fontweight="normal",
+            va="top", ha="center", family=font_mono,
         )
 
     # Subtle GPU / CPU tier divider
@@ -171,15 +185,17 @@ def render_chart(out_path: Path) -> None:
         color=COLORS["border"], linewidth=0.9, linestyle=":", zorder=2,
     )
     ax.text(
-        0.955, y_sep + 0.008, "▲ GPU",
-        color=COLORS["dim"], fontsize=7.4, fontweight="bold", va="bottom", ha="right",
+        0.955, y_sep + 0.008, "↑ GPU",
+        color=COLORS["dim"], fontsize=7.6, fontweight="semibold",
+        family=font_sans, va="bottom", ha="right",
     )
     ax.text(
-        0.955, y_sep - 0.008, "▼ CPU",
-        color=COLORS["dim"], fontsize=7.4, fontweight="bold", va="top", ha="right",
+        0.955, y_sep - 0.008, "↓ CPU",
+        color=COLORS["dim"], fontsize=7.6, fontweight="semibold",
+        family=font_sans, va="top", ha="right",
     )
 
-    bar_h = 0.036
+    bar_h = 0.035
 
     for idx, (name, backend, kind, c_sc, n_sc, g_sc, total, starred) in enumerate(DEVICES):
         rank = idx + 1
@@ -189,22 +205,22 @@ def render_chart(out_path: Path) -> None:
         r_col = RANK_COLORS.get(rank, COLORS["dim"])
         ax.text(
             x_rank, y, f"#{rank}",
-            color=r_col, fontsize=10.5 if rank <= 3 else 9.5,
-            fontweight="bold", va="center", ha="center",
-            family="DejaVu Sans Mono",
+            color=r_col, fontsize=10.2 if rank <= 3 else 9.4,
+            fontweight="semibold" if rank <= 3 else "medium",
+            va="center", ha="center", family=font_mono,
         )
 
         # Chip name + backend pill
         ax.text(
             x_label, y + 0.011, name,
-            color=COLORS["text"], fontsize=9.8, fontweight="bold",
-            va="center", ha="left",
+            color=COLORS["text"], fontsize=10.2, fontweight="semibold",
+            family=font_sans, va="center", ha="left",
         )
         bg_b, fg_b = BADGE_STYLES[kind]
         ax.text(
-            x_label, y - 0.014, f" {backend} ",
-            color=fg_b, fontsize=7.3, fontweight="bold",
-            va="center", ha="left",
+            x_label, y - 0.015, f" {backend} ",
+            color=fg_b, fontsize=7.4, fontweight="medium",
+            family=font_sans, va="center", ha="left",
             bbox=dict(
                 boxstyle="round,pad=0.18,rounding_size=0.25",
                 facecolor=bg_b, edgecolor="none",
@@ -246,13 +262,13 @@ def render_chart(out_path: Path) -> None:
 
         ax.text(
             0.903, y, score_str,
-            color=COLORS["text"], fontsize=10.0, fontweight="bold",
-            va="center", ha="right", family="DejaVu Sans Mono",
+            color=COLORS["text"], fontsize=10.2, fontweight="semibold",
+            va="center", ha="right", family=font_mono,
         )
         ax.text(
             0.955, y, mult_str,
-            color=COLORS["muted"], fontsize=8.8,
-            va="center", ha="right", family="DejaVu Sans Mono",
+            color=COLORS["muted"], fontsize=8.8, fontweight="normal",
+            va="center", ha="right", family=font_mono,
         )
 
     # Footer footnote
@@ -260,13 +276,14 @@ def render_chart(out_path: Path) -> None:
         0.045, 0.045,
         "* Apple M5 Pro CPU normalized over 90/100 active weight (macOS wheel binds Conv2d to Metal GPU).  "
         "Powered by Juzhen (FP32).",
-        color=COLORS["dim"], fontsize=8.0, va="center", ha="left",
+        color=COLORS["dim"], fontsize=8.1, fontweight="normal",
+        family=font_sans, va="center", ha="left",
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=200, facecolor=COLORS["bg"])
     plt.close(fig)
-    print(f"Saved {out_path}")
+    print(f"Saved {out_path} (fonts: title={font_title}, sans={font_sans}, mono={font_mono})")
 
 
 if __name__ == "__main__":
