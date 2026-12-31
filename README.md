@@ -45,7 +45,10 @@ uvx --refresh --from "juzhen-bench[cpu]" juzhen-bench
 
 ## Leaderboard
 
-Measured scores across devices (**Reference CPU = 100.0**; higher is faster):
+![juzhen-bench Leaderboard](https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/assets/leaderboard.png)
+
+<details>
+<summary>Detailed category scores table</summary>
 
 | Rank | Hardware & Backend | Basic (20) | Fundamental (20) | Advanced (60) | **Total** | **vs Ref CPU** |
 |---:|---|---:|---:|---:|---:|---:|
@@ -60,6 +63,8 @@ Measured scores across devices (**Reference CPU = 100.0**; higher is faster):
 | 9 | **Google Colab 2-vCPU Xeon @ 2.00GHz (CPU)** | `8.3` | `12.4` | `46.2` | **`66.9`** | `0.7×` |
 
 *\*Apple M5 Pro CPU score is normalized over 90/100 active weight because the macOS `pyjuzhen` Metal build binds `Conv2d` to the GPU.*
+
+</details>
 
 ---
 
