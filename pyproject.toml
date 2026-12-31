@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "juzhen-bench"
-version = "0.1.4"
+version = "0.1.5"
 description = "Cross-platform ML benchmark suite (CPU / CUDA / ROCm / Metal) powered by Juzhen"
 readme = "README.md"
 requires-python = ">=3.9"

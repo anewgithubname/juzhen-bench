@@ -1,3 +1,3 @@
 """juzhen-bench: Cross-platform ML benchmark suite powered by Juzhen."""
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"

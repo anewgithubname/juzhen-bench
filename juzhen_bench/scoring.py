@@ -66,11 +66,15 @@ def _fmt_throughput(value: float, unit: str) -> str:
 import os
 import sys
 
+# Traditional Colors of Japan (日本の伝統色)
+# https://en.wikipedia.org/wiki/Traditional_colors_of_Japan
+# Each entry: (cat_key, display_title, (r, g, b), xterm_256_fallback)
 SIMPLE_CATEGORIES = [
-    ("core_ops", "Core Ops", "\033[96m"),           # bright cyan
-    ("classic_nets", "Classic Nets", "\033[94m"),   # bright blue
-    ("generative", "Generative", "\033[95m"),       # bright magenta
+    ("core_ops", "Core Ops", (72, 146, 155), 73),          # 浅葱色 Asagi-iro (#48929B)
+    ("classic_nets", "Classic Nets", (211, 177, 125), 180),  # 蒸栗色 Mushikuri-iro (#D3B17D)
+    ("generative", "Generative", (203, 102, 73), 173),     # 遠州茶 Enshūcha (#CB6649)
 ]
+_TOTAL_COLOR = ((107, 147, 98), 108)  # 若竹色 Wakatake-iro (#6B9362)
 
 
 def _use_color(color=None) -> bool:
@@ -79,6 +83,25 @@ def _use_color(color=None) -> bool:
     if os.environ.get("NO_COLOR") is not None:
         return False
     return bool(getattr(sys.stdout, "isatty", lambda: False)() or "ipykernel" in sys.modules)
+
+
+def _supports_truecolor() -> bool:
+    ct = os.environ.get("COLORTERM", "").lower()
+    if ct in ("truecolor", "24bit"):
+        return True
+    if os.environ.get("WT_SESSION") or "ipykernel" in sys.modules:
+        return True
+    tp = os.environ.get("TERM_PROGRAM", "")
+    return tp in ("iTerm.app", "WezTerm", "vscode", "ghostty", "Hyper")
+
+
+def _fg(rgb, idx_256: int, enabled: bool, truecolor: bool) -> str:
+    if not enabled:
+        return ""
+    if truecolor:
+        r, g, b = rgb
+        return f"\033[38;2;{r};{g};{b}m"
+    return f"\033[38;5;{idx_256}m"
 
 
 def _supports_unicode_blocks() -> bool:
@@ -120,13 +143,13 @@ def format_simple_header(sys_info: Dict) -> str:
 def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dict,
                          bar_width: int = 22, color=None) -> str:
     use_clr = _use_color(color)
+    use_tc = _supports_truecolor() if use_clr else False
     use_uni = _supports_unicode_blocks()
 
     RST = "\033[0m" if use_clr else ""
     BOLD = "\033[1m" if use_clr else ""
     DIM = "\033[2m" if use_clr else ""
-    WHITE = "\033[97m" if use_clr else ""
-    GREEN = "\033[92m" if use_clr else ""
+    TOTAL_CLR = _fg(_TOTAL_COLOR[0], _TOTAL_COLOR[1], use_clr, use_tc)
     mul = "×" if use_uni else "x"
 
     # Scale bars by speedup vs baseline CPU (score / weight) so weight-5 and
@@ -145,12 +168,12 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
     mid_sep = ("─" if use_uni else "-") * line_w
 
     lines = [
-        f"{BOLD}{WHITE}{format_simple_header(sys_info)}{RST}",
+        f"{BOLD}{format_simple_header(sys_info)}{RST}",
         f"{DIM}{top_sep}{RST}",
     ]
 
-    for idx, (cat_key, cat_title, cat_clr) in enumerate(SIMPLE_CATEGORIES):
-        clr = cat_clr if use_clr else ""
+    for idx, (cat_key, cat_title, cat_rgb, cat_256) in enumerate(SIMPLE_CATEGORIES):
+        clr = _fg(cat_rgb, cat_256, use_clr, use_tc)
         cat_info = summary["categories"][cat_key]
         plain_head = f"{cat_title} ({cat_info['weight']:.0f})"
         styled_head = f"{BOLD}{clr}{cat_title}{RST} {DIM}({cat_info['weight']:.0f}){RST}"
@@ -191,7 +214,7 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
     n_sc = summary["categories"]["classic_nets"]["normalized_score"]
     g_sc = summary["categories"]["generative"]["normalized_score"]
     lines.append(
-        f"{BOLD}{GREEN}Total: {tot:,.1f}{RST}{suffix}"
+        f"{BOLD}{TOTAL_CLR}Total: {tot:,.1f}{RST}{suffix}"
     )
     lines.append(
         f"  {DIM}Core Ops {c_sc:,.1f}  |  Classic Nets {n_sc:,.1f}  |  Generative {g_sc:,.1f}{RST}"

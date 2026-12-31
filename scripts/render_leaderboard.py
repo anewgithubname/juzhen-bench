@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Render the juzhen-bench cross-platform leaderboard bar chart (assets/leaderboard.png)."""
+"""Render the juzhen-bench cross-platform leaderboard bar chart (assets/leaderboard.png).
+
+Color palette sourced from Traditional Colors of Japan (日本の伝統色):
+https://en.wikipedia.org/wiki/Traditional_colors_of_Japan
+"""
 
 from pathlib import Path
 import matplotlib
@@ -7,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
-# Measured leaderboard data: (name, backend_label, backend_kind, basic, fundamental, advanced, total, note_star)
+# Measured leaderboard data: (name, backend_label, backend_kind, core_ops, classic_nets, generative, total, note_star)
 DEVICES = [
     ("NVIDIA GeForce RTX 4090", "CUDA", "cuda", 1641.3, 5525.8, 6792.1, 13959.1, False),
     ("NVIDIA L4", "CUDA", "cuda", 613.0, 1954.8, 3021.4, 5589.2, False),
@@ -20,29 +24,30 @@ DEVICES = [
     ("Intel Xeon 2-vCPU @ 2.00GHz", "CPU · Colab", "cpu", 8.3, 12.4, 46.2, 66.9, False),
 ]
 
+# Traditional Colors of Japan (日本の伝統色, exact Wikipedia hex values)
 COLORS = {
-    "bg": "#0d1117",
-    "card": "#131924",
-    "border": "#263042",
-    "grid": "#1e293b",
-    "text": "#f1f5f9",
-    "muted": "#94a3b8",
-    "dim": "#64748b",
-    "basic": "#22d3ee",        # cyan
-    "fundamental": "#3b82f6",  # blue
-    "advanced": "#a855f7",     # purple
+    "bg": "#171412",           # 黒色 Kokushoku (Black)
+    "card": "#252321",         # 黒橡 Kurotsurubami (Black chestnut oak / warm sumi)
+    "border": "#393432",       # 藍墨茶 Aisumicha (Indigo ink brown)
+    "grid": "#352925",         # 檳榔子染 Binrōjizome (Subtle warm grid)
+    "text": "#EBF6F7",         # 藍白 Aijiro (Indigo white)
+    "muted": "#B9A193",        # 白鼠 Shironezumi (White mouse)
+    "dim": "#97867C",          # 銀鼠 Ginnezumi (Silver-grey)
+    "core_ops": "#48929B",     # 浅葱色 Asagi-iro (Mineral light blue-teal)
+    "classic_nets": "#D3B17D", # 蒸栗色 Mushikuri-iro (Steamed chestnut gold)
+    "generative": "#CB6649",   # 遠州茶 Enshūcha (Warm terracotta)
 }
 
 BADGE_STYLES = {
-    "cuda": ("#064e3b", "#34d399"),
-    "metal": ("#0c4a6e", "#38bdf8"),
-    "cpu": ("#27272a", "#cbd5e1"),
+    "cuda": ("#374231", "#A5BA93"),   # 千歳緑 Chitosemidori / 白緑 Byakuroku
+    "metal": ("#264348", "#86ABA5"),  # 藍色 Ai-iro / 水色 Mizu-iro
+    "cpu": ("#393432", "#C6C2B6"),    # 藍墨茶 Aisumicha / 瓶覗 Kamenozoki
 }
 
 RANK_COLORS = {
-    1: "#fbbf24",  # gold
-    2: "#e2e8f0",  # silver
-    3: "#f59e0b",  # bronze
+    1: "#E3B130",  # 菜の花色 Nanohanacha (Antique gold)
+    2: "#C6C2B6",  # 瓶覗 Kamenozoki (Porcelain silver)
+    3: "#BE7F51",  # 黄土色 Ōdo-iro (Ochre bronze)
 }
 
 
@@ -83,9 +88,9 @@ def render_chart(out_path: Path) -> None:
 
     # Stacked category legend (top-right, cleanly spaced and right-aligned)
     legend_items = [
-        ("Core Ops (20)", COLORS["basic"], 0.548),
-        ("Classic Nets (20)", COLORS["fundamental"], 0.680),
-        ("Generative (60)", COLORS["advanced"], 0.832),
+        ("Core Ops (20)", COLORS["core_ops"], 0.548),
+        ("Classic Nets (20)", COLORS["classic_nets"], 0.680),
+        ("Generative (60)", COLORS["generative"], 0.832),
     ]
     ly = 0.922
     for label, col, lx in legend_items:
@@ -112,7 +117,6 @@ def render_chart(out_path: Path) -> None:
     bar_span = x_bar_right - x_bar_left
     max_val = 14500.0
 
-    # Row Y positions (with breathing room below header divider and between GPU / CPU)
     y_top = 0.778
     row_step = 0.070
     gpu_cpu_gap = 0.032
@@ -125,7 +129,7 @@ def render_chart(out_path: Path) -> None:
     y_bottom_grid = ys[-1] - 0.036
     y_top_grid = ys[0] + 0.032
 
-    # Column header labels sitting cleanly between header divider (0.852) and row #1
+    # Column header labels
     y_col_hdr = 0.824
     ax.text(
         x_label, y_col_hdr, "Hardware",
@@ -149,7 +153,8 @@ def render_chart(out_path: Path) -> None:
         xt = x_bar_left + (t / max_val) * bar_span
         ax.plot(
             [xt, xt], [y_bottom_grid, y_top_grid],
-            color=COLORS["grid"], linewidth=0.85,
+            color=COLORS["border"] if t == 0 else COLORS["grid"],
+            linewidth=0.9 if t == 0 else 0.85,
             linestyle="-" if t == 0 else "--", zorder=1,
         )
         lbl = "0" if t == 0 else f"{t // 1000}k"
@@ -163,7 +168,7 @@ def render_chart(out_path: Path) -> None:
     y_sep = 0.5 * (ys[4] + ys[5])
     ax.plot(
         [0.045, 0.955], [y_sep, y_sep],
-        color=COLORS["border"], linewidth=0.85, linestyle=":", zorder=2,
+        color=COLORS["border"], linewidth=0.9, linestyle=":", zorder=2,
     )
     ax.text(
         0.955, y_sep + 0.008, "▲ GPU",
@@ -176,7 +181,7 @@ def render_chart(out_path: Path) -> None:
 
     bar_h = 0.036
 
-    for idx, (name, backend, kind, b_sc, f_sc, a_sc, total, starred) in enumerate(DEVICES):
+    for idx, (name, backend, kind, c_sc, n_sc, g_sc, total, starred) in enumerate(DEVICES):
         rank = idx + 1
         y = ys[idx]
 
@@ -206,14 +211,13 @@ def render_chart(out_path: Path) -> None:
             ),
         )
 
-        # Honest linear stacked bar width (no background track; narrow bars keep proportional visual order)
+        # Honest linear stacked bar width
         total_w = max(0.0022, (total / max_val) * bar_span)
-        seg_sum = b_sc + f_sc + a_sc
-        w_b = (b_sc / seg_sum) * total_w
-        w_f = (f_sc / seg_sum) * total_w
-        w_a = (a_sc / seg_sum) * total_w
+        seg_sum = c_sc + n_sc + g_sc
+        w_c = (c_sc / seg_sum) * total_w
+        w_n = (n_sc / seg_sum) * total_w
+        w_g = (g_sc / seg_sum) * total_w
 
-        # Rounded right cap (adaptive rounding for narrow CPU bars so segments stay sharp)
         rnd = min(0.0045, total_w * 0.35)
         clip_pill = FancyBboxPatch(
             (x_bar_left, y - bar_h / 2), total_w, bar_h,
@@ -224,9 +228,9 @@ def render_chart(out_path: Path) -> None:
 
         x_cur = x_bar_left
         for seg_w, seg_col in (
-            (w_b, COLORS["basic"]),
-            (w_f, COLORS["fundamental"]),
-            (w_a, COLORS["advanced"]),
+            (w_c, COLORS["core_ops"]),
+            (w_n, COLORS["classic_nets"]),
+            (w_g, COLORS["generative"]),
         ):
             rect = Rectangle(
                 (x_cur, y - bar_h / 2), seg_w, bar_h,
