@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "juzhen-bench"
-version = "0.1.5"
+version = "0.1.6"
 description = "Cross-platform ML benchmark suite (CPU / CUDA / ROCm / Metal) powered by Juzhen"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -33,7 +33,7 @@ cu12 = ["pyjuzhen-cu12>=0.1.2"]
 rocm7 = ["pyjuzhen-rocm7>=0.1.2"]
 
 [project.urls]
-Homepage = "https://github.com/anewgithubname/juzhen-bench"
+Homepage = "https://anewgithubname.github.io/juzhen-bench/"
 Repository = "https://github.com/anewgithubname/juzhen-bench"
 Juzhen = "https://github.com/anewgithubname/Juzhen"
 

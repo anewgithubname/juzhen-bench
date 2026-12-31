@@ -66,15 +66,17 @@ def _fmt_throughput(value: float, unit: str) -> str:
 import os
 import sys
 
-# Traditional Colors of Japan (日本の伝統色)
-# https://en.wikipedia.org/wiki/Traditional_colors_of_Japan
-# Each entry: (cat_key, display_title, (r, g, b), xterm_256_fallback)
+# Ink-Black (native foreground) / Ash-Grey / Cinnabar-Red palette
+# Matches leaderboard.png, logo.png, and website; uses native terminal foreground
+# for Core Ops so it renders as crisp black on light terminals and readable ivory/white
+# on dark terminals (never invisible black-on-black).
+# Each entry: (cat_key, display_title, (r, g, b) | None, xterm_256_fallback | None)
 SIMPLE_CATEGORIES = [
-    ("core_ops", "Core Ops", (72, 146, 155), 73),          # 浅葱色 Asagi-iro (#48929B)
-    ("classic_nets", "Classic Nets", (211, 177, 125), 180),  # 蒸栗色 Mushikuri-iro (#D3B17D)
-    ("generative", "Generative", (203, 102, 73), 173),     # 遠州茶 Enshūcha (#CB6649)
+    ("core_ops", "Core Ops", None, None),                  # Native Ink (black on light / bright on dark)
+    ("classic_nets", "Classic Nets", (132, 128, 122), 244),  # Warm Ash Grey (#84807A)
+    ("generative", "Generative", (194, 52, 46), 160),      # Cinnabar Red (#C2342E)
 ]
-_TOTAL_COLOR = ((107, 147, 98), 108)  # 若竹色 Wakatake-iro (#6B9362)
+_TOTAL_COLOR = ((194, 52, 46), 160)  # Cinnabar Red (#C2342E)
 
 
 def _use_color(color=None) -> bool:
@@ -95,13 +97,15 @@ def _supports_truecolor() -> bool:
     return tp in ("iTerm.app", "WezTerm", "vscode", "ghostty", "Hyper")
 
 
-def _fg(rgb, idx_256: int, enabled: bool, truecolor: bool) -> str:
-    if not enabled:
+def _fg(rgb, idx_256, enabled: bool, truecolor: bool) -> str:
+    if not enabled or (rgb is None and idx_256 is None):
         return ""
-    if truecolor:
+    if truecolor and rgb is not None:
         r, g, b = rgb
         return f"\033[38;2;{r};{g};{b}m"
-    return f"\033[38;5;{idx_256}m"
+    if idx_256 is not None:
+        return f"\033[38;5;{idx_256}m"
+    return ""
 
 
 def _supports_unicode_blocks() -> bool:
