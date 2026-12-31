@@ -76,12 +76,72 @@ def _resize_alpha(alpha_2d: np.ndarray, target_w: int, target_h: int) -> np.ndar
     return np.asarray(im, dtype=np.float32) / 255.0
 
 
+def _normalize_stroke_template(alpha: np.ndarray) -> np.ndarray:
+    sh, sw = alpha.shape
+    body_tail = alpha[:, int(round(sw * 0.16)):]
+    core = body_tail[:, :body_tail.shape[1] // 2]
+    row_mass = core.mean(axis=1)
+    active = np.where(row_mass > 0.04)[0]
+    y0, y1 = max(0, active.min() - 4), min(sh, active.max() + 5)
+    cropped = body_tail[y0:y1, :]
+    ch, cw = cropped.shape
+    yy = np.arange(ch, dtype=np.float32)
+    left_c = cropped[:, :max(1, cw // 5)].mean(axis=1)
+    right_c = cropped[:, int(cw * 0.45):int(cw * 0.65)].mean(axis=1)
+    yc_l = float((yy * left_c).sum() / max(left_c.sum(), 1e-6))
+    yc_r = float((yy * right_c).sum() / max(right_c.sum(), 1e-6))
+    target_yc = (ch - 1) * 0.5
+    out = np.zeros_like(cropped)
+    for x in range(cw):
+        t = min(1.0, x / max(cw * 0.55, 1.0))
+        yc = yc_l * (1.0 - t) + yc_r * t
+        shift = int(round(target_yc - yc))
+        if shift == 0:
+            out[:, x] = cropped[:, x]
+        elif shift > 0:
+            out[shift:, x] = cropped[:ch - shift, x]
+        else:
+            out[:ch + shift, x] = cropped[-shift:, x]
+    return out
+
+
+def _concat_crossfade(a: np.ndarray, b: np.ndarray, fade_px: int) -> np.ndarray:
+    ov = min(fade_px, a.shape[1] // 2, b.shape[1] // 2)
+    if ov <= 1:
+        return np.concatenate([a, b], axis=1)
+    t = np.linspace(0.0, 1.0, ov, dtype=np.float32)[None, :]
+    mid = a[:, -ov:] * (1.0 - t) + b[:, :ov] * t
+    return np.concatenate([a[:, :-ov], mid, b[:, ov:]], axis=1)
+
+
 def tint_stroke(norm_stroke: np.ndarray, target_w_px: int, target_h_px: int, color_hex: str) -> np.ndarray:
-    from render_leaderboard import build_double_ended_stroke
-    alpha = build_double_ended_stroke(
-        norm_stroke, target_w_px, target_h_px,
-        left_tail_ratio=0.45, right_tail_ratio=0.85,
-    )
+    sh, sw = norm_stroke.shape
+    scale = target_h_px / float(sh)
+    b_start = int(round(sw * 0.25))
+    split = int(round(sw * 0.60))
+    belly_half = norm_stroke[:, b_start:split]
+    belly_sym = _concat_crossfade(belly_half[:, ::-1], belly_half, fade_px=max(8, belly_half.shape[1] // 4))
+    tail_r_src = norm_stroke[:, split:]
+    tail_l_src = tail_r_src[:, ::-1]
+
+    nat_r = max(2, int(round(tail_r_src.shape[1] * scale * 0.85)))
+    nat_l = max(2, int(round(tail_l_src.shape[1] * scale * 0.45)))
+    if target_w_px <= nat_l + nat_r + 4:
+        total_t = nat_l + nat_r
+        wl = max(2, int(round(target_w_px * (nat_l / total_t) * 0.80)))
+        wr = max(2, int(round(target_w_px * (nat_r / total_t) * 0.80)))
+        wb = max(2, target_w_px - wl - wr)
+    else:
+        wl, wr = nat_l, nat_r
+        wb = target_w_px - wl - wr
+
+    ov = min(6, max(2, wb // 3))
+    a_l = _resize_alpha(tail_l_src, wl + ov // 2, target_h_px)
+    a_b = _resize_alpha(belly_sym, wb + ov, target_h_px)
+    a_r = _resize_alpha(tail_r_src, wr + ov // 2, target_h_px)
+    alpha = _concat_crossfade(_concat_crossfade(a_l, a_b, fade_px=ov), a_r, fade_px=ov)
+    if alpha.shape[1] != target_w_px:
+        alpha = _resize_alpha(alpha, target_w_px, target_h_px)
     rgb = _hex_to_rgb01(color_hex)
     rgba = np.zeros((alpha.shape[0], alpha.shape[1], 4), dtype=np.float32)
     rgba[:, :, :3] = rgb[None, None, :]
@@ -348,10 +408,6 @@ def render_banner_png(out_path: Path, strokes: list[np.ndarray], ju_alpha: np.nd
 
 
 if __name__ == "__main__":
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from render_leaderboard import _normalize_stroke_template
-
     repo = Path(__file__).resolve().parent.parent
     brush_dir = repo / "assets" / "brushes"
     strokes = [
