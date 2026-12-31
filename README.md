@@ -1,7 +1,11 @@
-# juzhen-bench
+<p align="center">
+  <img src="https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/assets/logo.png" alt="juzhen-bench" width="600" />
+</p>
 
-[![PyPI](https://img.shields.io/pypi/v/juzhen-bench)](https://pypi.org/project/juzhen-bench/)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb)
+<p align="center">
+  <a href="https://pypi.org/project/juzhen-bench/"><img src="https://img.shields.io/pypi/v/juzhen-bench" alt="PyPI" /></a>
+  <a href="https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
+</p>
 
 **juzhen-bench** is a lightweight, cross-platform machine learning benchmark suite built on [Juzhen](https://github.com/anewgithubname/Juzhen). It measures real-world ML training and inference performance across **CPUs**, **NVIDIA GPUs (CUDA 12)**, **AMD GPUs (ROCm 7)**, and **Apple Silicon GPUs (Metal)** using the exact same workload code, and summarizes the results into a single comparable score anchored to a 100-point reference CPU.
 

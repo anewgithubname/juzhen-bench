@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="juzhen-bench logo">
+  <defs>
+    <linearGradient id="sumiBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B2724"/>
+      <stop offset="100%" stop-color="#1B1816"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Sumi-iro Tile -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#sumiBg)" stroke="#413A36" stroke-width="4.5"/>
+
+  <!-- Matrix Brackets [  ] -->
+  <path d="M 130 104 H 98 V 408 H 130"
+        fill="none" stroke="#DCD7CC" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 382 104 H 414 V 408 H 382"
+        fill="none" stroke="#DCD7CC" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 3x4 Matrix Benchmark Cells -->
+  <g>
+    <rect x="154" y="329" width="56" height="52" rx="11" fill="#48929B" fill-opacity="1"/>
+    <rect x="154" y="263" width="56" height="52" rx="11" fill="#48929B" fill-opacity="1"/>
+    <rect x="154" y="197" width="56" height="52" rx="11" fill="#342E2B" fill-opacity="0.75"/>
+    <rect x="154" y="131" width="56" height="52" rx="11" fill="#342E2B" fill-opacity="0.75"/>
+    <rect x="228" y="329" width="56" height="52" rx="11" fill="#D3B17D" fill-opacity="1"/>
+    <rect x="228" y="263" width="56" height="52" rx="11" fill="#D3B17D" fill-opacity="1"/>
+    <rect x="228" y="197" width="56" height="52" rx="11" fill="#D3B17D" fill-opacity="1"/>
+    <rect x="228" y="131" width="56" height="52" rx="11" fill="#342E2B" fill-opacity="0.75"/>
+    <rect x="302" y="329" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
+    <rect x="302" y="263" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
+    <rect x="302" y="197" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
+    <rect x="302" y="131" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
+  </g>
+</svg>
