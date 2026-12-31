@@ -1,6 +1,6 @@
 # juzhen-bench
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1q0nLO4TeKs-RnzgDah7FXXXscHgAuLZv)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb)
 
 Cross-platform machine learning benchmark suite (CPU / NVIDIA CUDA / AMD ROCm / Apple Silicon Metal) powered by [Juzhen](https://github.com/anewgithubname/Juzhen).
 
@@ -43,7 +43,7 @@ curl -fsSL https://raw.githubusercontent.com/anewgithubname/juzhen-bench/main/sc
 
 ### Google Colab
 
-Click the **Open In Colab** badge above (or open the [Colab Notebook](https://colab.research.google.com/drive/1q0nLO4TeKs-RnzgDah7FXXXscHgAuLZv)), select `DEVICE = "gpu"` or `"cpu"`, and click **Runtime → Run all**.
+Click the **Open In Colab** badge above (or open the [Colab Notebook](https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb)), select `DEVICE = "gpu"` or `"cpu"`, and click **Runtime → Run all**.
 
 ## Example Output (Default Simple Mode)
 
