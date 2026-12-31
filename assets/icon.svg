@@ -1,33 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="juzhen-bench logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="juzhen-bench ink-wash logo">
   <defs>
-    <linearGradient id="sumiBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2B2724"/>
-      <stop offset="100%" stop-color="#1B1816"/>
+    <linearGradient id="xuanPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F4EC"/>
+      <stop offset="100%" stop-color="#ECE4D5"/>
     </linearGradient>
+    <linearGradient id="mistMountain" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2D2C29" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#2D2C29" stop-opacity="0.0"/>
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect x="16" y="16" width="480" height="480" rx="106"/>
+    </clipPath>
   </defs>
 
-  <!-- Rounded Sumi-iro Tile -->
-  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#sumiBg)" stroke="#413A36" stroke-width="4.5"/>
+  <!-- Mounted Xuan Paper Tile -->
+  <rect x="16" y="16" width="480" height="480" rx="106" fill="url(#xuanPaper)" stroke="#D2C8B6" stroke-width="5"/>
 
-  <!-- Matrix Brackets [  ] -->
+  <!-- Subtle distant ink-wash hills inside tile -->
+  <g clip-path="url(#tileClip)">
+    <path d="M 16 405 Q 145 342 260 388 T 496 350 L 496 496 L 16 496 Z" fill="url(#mistMountain)"/>
+  </g>
+
+  <!-- Inner scroll hairline frame -->
+  <rect x="34" y="34" width="444" height="444" rx="90" fill="none" stroke="#D2C8B6" stroke-width="2" stroke-opacity="0.55"/>
+
+  <!-- Charred-ink Matrix Brackets [  ] -->
   <path d="M 130 104 H 98 V 408 H 130"
-        fill="none" stroke="#DCD7CC" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        fill="none" stroke="#1D1C1A" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 382 104 H 414 V 408 H 382"
-        fill="none" stroke="#DCD7CC" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        fill="none" stroke="#1D1C1A" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- 3x4 Matrix Benchmark Cells -->
+  <!-- 3x4 Matrix Benchmark Cells (黛青 / 赭石 / 朱砂) -->
   <g>
-    <rect x="154" y="329" width="56" height="52" rx="11" fill="#48929B" fill-opacity="1"/>
-    <rect x="154" y="263" width="56" height="52" rx="11" fill="#48929B" fill-opacity="1"/>
-    <rect x="154" y="197" width="56" height="52" rx="11" fill="#342E2B" fill-opacity="0.75"/>
-    <rect x="154" y="131" width="56" height="52" rx="11" fill="#342E2B" fill-opacity="0.75"/>
-    <rect x="228" y="329" width="56" height="52" rx="11" fill="#D3B17D" fill-opacity="1"/>
-    <rect x="228" y="263" width="56" height="52" rx="11" fill="#D3B17D" fill-opacity="1"/>
-    <rect x="228" y="197" width="56" height="52" rx="11" fill="#D3B17D" fill-opacity="1"/>
-    <rect x="228" y="131" width="56" height="52" rx="11" fill="#342E2B" fill-opacity="0.75"/>
-    <rect x="302" y="329" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
-    <rect x="302" y="263" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
-    <rect x="302" y="197" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
-    <rect x="302" y="131" width="56" height="52" rx="11" fill="#CB6649" fill-opacity="1"/>
+    <rect x="154" y="329" width="56" height="52" rx="10" fill="#2E5B62" fill-opacity="0.96"/>
+    <rect x="154" y="263" width="56" height="52" rx="10" fill="#2E5B62" fill-opacity="0.96"/>
+    <rect x="154" y="197" width="56" height="52" rx="10" fill="#E3DBCC" fill-opacity="0.80"/>
+    <rect x="154" y="131" width="56" height="52" rx="10" fill="#E3DBCC" fill-opacity="0.80"/>
+    <rect x="228" y="329" width="56" height="52" rx="10" fill="#B68756" fill-opacity="0.96"/>
+    <rect x="228" y="263" width="56" height="52" rx="10" fill="#B68756" fill-opacity="0.96"/>
+    <rect x="228" y="197" width="56" height="52" rx="10" fill="#B68756" fill-opacity="0.96"/>
+    <rect x="228" y="131" width="56" height="52" rx="10" fill="#E3DBCC" fill-opacity="0.80"/>
+    <rect x="302" y="329" width="56" height="52" rx="10" fill="#B83B2A" fill-opacity="0.96"/>
+    <rect x="302" y="263" width="56" height="52" rx="10" fill="#B83B2A" fill-opacity="0.96"/>
+    <rect x="302" y="197" width="56" height="52" rx="10" fill="#B83B2A" fill-opacity="0.96"/>
+    <rect x="302" y="131" width="56" height="52" rx="10" fill="#B83B2A" fill-opacity="0.96"/>
   </g>
 </svg>

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Render the juzhen-bench cross-platform leaderboard bar chart (assets/leaderboard.png).
+"""Render the juzhen-bench leaderboard bar chart in Chinese Ink-Wash Painting (中国水墨画) style.
 
-Color palette sourced from Traditional Colors of Japan (日本の伝統色):
-https://en.wikipedia.org/wiki/Traditional_colors_of_Japan
+Palette: Xuan Paper (宣纸) + Five Shades of Ink (墨分五色) + Qianjiang Landscape Mineral Pigments
+(黛青 Azurite Indigo · 赭石 Mineral Ochre · 朱砂 Cinnabar Vermilion).
 """
 
 from pathlib import Path
+import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.font_manager as fm
@@ -25,30 +26,34 @@ DEVICES = [
     ("Intel Xeon 2-vCPU @ 2.00GHz", "CPU · Colab", "cpu", 8.3, 12.4, 46.2, 66.9, False),
 ]
 
-# Traditional Colors of Japan (日本の伝統色, exact Wikipedia hex values)
+# Chinese Ink-Wash Painting & Mineral Pigments (水墨丹青)
 COLORS = {
-    "bg": "#171412",           # 黒色 Kokushoku (Black)
-    "card": "#252321",         # 黒橡 Kurotsurubami (Black chestnut oak / warm sumi)
-    "border": "#393432",       # 藍墨茶 Aisumicha (Indigo ink brown)
-    "grid": "#352925",         # 檳榔子染 Binrōjizome (Subtle warm grid)
-    "text": "#EBF6F7",         # 藍白 Aijiro (Indigo white)
-    "muted": "#B9A193",        # 白鼠 Shironezumi (White mouse)
-    "dim": "#97867C",          # 銀鼠 Ginnezumi (Silver-grey)
-    "core_ops": "#48929B",     # 浅葱色 Asagi-iro (Mineral light blue-teal)
-    "classic_nets": "#D3B17D", # 蒸栗色 Mushikuri-iro (Steamed chestnut gold)
-    "generative": "#CB6649",   # 遠州茶 Enshūcha (Warm terracotta)
+    "paper_light": "#F7F3EA",  # 宣纸高光
+    "paper": "#F3EDE1",        # 温润宣纸
+    "border": "#CFC4B0",       # 绢边淡墨
+    "divider": "#DDD4C4",      # 浅墨分隔线
+    "grid": "#E2DACB",         # 清墨刻度线
+    "ink_dark": "#1D1C1A",     # 焦墨 (Primary text)
+    "ink_mid": "#4A4640",      # 重墨 (Secondary)
+    "ink_muted": "#756E64",    # 淡墨 (Subtitles / multipliers)
+    "ink_dim": "#91897E",      # 极淡墨 (Ticks / footnotes)
+    "core_ops": "#2E5B62",     # 黛青 (Mineral indigo-teal)
+    "classic_nets": "#B68756", # 赭石 (Mineral ochre)
+    "generative": "#B83B2A",   # 朱砂 (Cinnabar vermilion)
+    "seal": "#B83B2A",         # 朱砂印泥
 }
 
+# Subtle mineral-wash ink pills on Xuan paper
 BADGE_STYLES = {
-    "cuda": ("#374231", "#A5BA93"),   # 千歳緑 Chitosemidori / 白緑 Byakuroku
-    "metal": ("#264348", "#86ABA5"),  # 藍色 Ai-iro / 水色 Mizu-iro
-    "cpu": ("#393432", "#C6C2B6"),    # 藍墨茶 Aisumicha / 瓶覗 Kamenozoki
+    "cuda": ("#E3ECE5", "#2B5941"),   # 浅竹青底 / 松绿字
+    "metal": ("#E0EAEC", "#265058"),  # 浅石青底 / 黛青字
+    "cpu": ("#EAE3D6", "#5E574E"),    # 浅绢底 / 重墨字
 }
 
 RANK_COLORS = {
-    1: "#E3B130",  # 菜の花色 Nanohanacha (Antique gold)
-    2: "#C6C2B6",  # 瓶覗 Kamenozoki (Porcelain silver)
-    3: "#BE7F51",  # 黄土色 Ōdo-iro (Ochre bronze)
+    1: "#B83B2A",  # 朱砂 (Cinnabar #1)
+    2: "#2E5B62",  # 黛青 (Azurite #2)
+    3: "#9D6C3B",  # 赭石 (Ochre #3)
 }
 
 
@@ -60,6 +65,92 @@ def _pick_font(candidates: list[str], fallback: str) -> str:
     return fallback
 
 
+def _cjk_serif_prop() -> fm.FontProperties:
+    for path in (
+        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+    ):
+        if Path(path).exists():
+            return fm.FontProperties(fname=path)
+    return fm.FontProperties(family=_pick_font(["Noto Serif CJK SC", "Songti SC"], "DejaVu Serif"), weight="bold")
+
+
+def make_scroll_canvas(w_px: int, h_px: int, seed: int = 23) -> np.ndarray:
+    """Synthesize Xuan paper scroll texture + faint Song-style misty mountains in the bottom-right negative space."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h_px, 0:w_px].astype(np.float32)
+    xn = xx / max(w_px - 1, 1)
+    yn = yy / max(h_px - 1, 1)
+
+    c_top = np.array([248, 244, 236], dtype=np.float32) / 255.0
+    c_bot = np.array([239, 232, 218], dtype=np.float32) / 255.0
+    grad = 0.60 * yn + 0.40 * xn
+    rgb = c_top[None, None, :] * (1.0 - grad[:, :, None]) + c_bot[None, None, :] * grad[:, :, None]
+
+    # Gentle handmade paper fiber texture
+    grain = rng.normal(0.0, 0.006, size=(h_px, w_px)).astype(np.float32)
+    fibers = rng.normal(0.0, 0.0035, size=(h_px, 1)).astype(np.float32)
+    rgb = np.clip(rgb + grain[:, :, None] + fibers[:, :, None], 0.0, 1.0)
+
+    # Distant misty ink-wash mountains rising softly in the natural 留白 space (lower-right behind CPU rows)
+    x_row = np.linspace(0.0, 1.0, w_px, dtype=np.float32)
+    # Envelope keeps left hardware labels completely clean and rises gracefully across x in [0.38, 0.96]
+    env = np.clip((x_row - 0.36) / 0.56, 0.0, 1.0) ** 1.35 * (1.0 - 0.35 * np.clip((x_row - 0.88) / 0.12, 0.0, 1.0))
+
+    layers = [
+        (0.83, 0.25, [(1.6, 0.4, 0.56), (3.8, 1.7, 0.28), (7.5, 0.3, 0.10)],
+         np.array([62, 68, 66]) / 255.0, 0.070, 5.8),
+        (0.90, 0.20, [(2.1, 2.5, 0.58), (4.6, 0.8, 0.26), (9.2, 1.5, 0.09)],
+         np.array([45, 47, 45]) / 255.0, 0.095, 6.8),
+        (0.96, 0.13, [(2.8, 1.1, 0.55), (6.1, 2.9, 0.28), (11.5, 0.4, 0.09)],
+         np.array([32, 31, 29]) / 255.0, 0.115, 8.0),
+    ]
+
+    for base_y, amp, harmonics, ink_col, max_a, decay in layers:
+        ridge = np.zeros_like(x_row)
+        for freq, phase, wt in harmonics:
+            ridge += wt * np.sin(2.0 * np.pi * freq * x_row + phase)
+        ridge = (ridge - ridge.min()) / max(ridge.max() - ridge.min(), 1e-6)
+        crest_y = base_y - amp * ridge * env
+
+        depth = yn - crest_y[None, :]
+        edge = np.clip(depth * 110.0, 0.0, 1.0)
+        mist = np.exp(-np.maximum(depth, 0.0) * decay)
+        alpha = (edge * mist * max_a * env[None, :]).astype(np.float32)
+        rgb = rgb * (1.0 - alpha[:, :, None]) + ink_col[None, None, :] * alpha[:, :, None]
+
+    rgba = np.ones((h_px, w_px, 4), dtype=np.float32)
+    rgba[:, :, :3] = np.clip(rgb, 0.0, 1.0)
+    return rgba
+
+
+def draw_cinnabar_seal(ax, cx: float, cy: float, size: float, char: str = "矩") -> None:
+    """Draw a small red cinnabar chop seal (朱砂印章) in 1:1 inch coordinates."""
+    outer = FancyBboxPatch(
+        (cx - size / 2, cy - size / 2), size, size,
+        boxstyle=f"round,pad=0.0,rounding_size={size * 0.10}",
+        facecolor=COLORS["seal"], edgecolor="none", zorder=5,
+    )
+    ax.add_patch(outer)
+    inset = size * 0.09
+    inner = FancyBboxPatch(
+        (cx - size / 2 + inset, cy - size / 2 + inset),
+        size - 2 * inset, size - 2 * inset,
+        boxstyle=f"round,pad=0.0,rounding_size={size * 0.04}",
+        facecolor="none", edgecolor=COLORS["paper_light"],
+        linewidth=0.75, alpha=0.85, zorder=6,
+    )
+    ax.add_patch(inner)
+    cjk_prop = _cjk_serif_prop()
+    ax.text(
+        cx, cy - size * 0.025, char,
+        color=COLORS["paper_light"],
+        fontsize=size * 44.0,
+        fontproperties=cjk_prop,
+        va="center", ha="center", zorder=7,
+    )
+
+
 def render_chart(out_path: Path) -> None:
     font_title = _pick_font(["IBM Plex Serif", "Inter Display", "Inter"], "DejaVu Serif")
     font_sans = _pick_font(["IBM Plex Sans", "Inter", "Helvetica Neue"], "DejaVu Sans")
@@ -69,172 +160,181 @@ def render_chart(out_path: Path) -> None:
     plt.rcParams["axes.unicode_minus"] = False
 
     n = len(DEVICES)
-    fig_w, fig_h = 12.0, 7.1
-    fig = plt.figure(figsize=(fig_w, fig_h), dpi=200, facecolor=COLORS["bg"])
+    fig_w, fig_h = 12.0, 7.15
+    fig = plt.figure(figsize=(fig_w, fig_h), dpi=200, facecolor="none")
 
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=COLORS["bg"])
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
+    # 1:1 inch coordinates for distortion-free rounded corners & seals
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="none")
+    ax.set_xlim(0, fig_w)
+    ax.set_ylim(0, fig_h)
+    ax.set_aspect("equal")
     ax.axis("off")
 
-    # Outer rounded card
-    card = FancyBboxPatch(
-        (0.015, 0.022), 0.97, 0.956,
-        boxstyle="round,pad=0.0,rounding_size=0.020",
-        facecolor=COLORS["card"],
-        edgecolor=COLORS["border"],
-        linewidth=1.2,
+    # Outer rounded Xuan paper scroll card (transparent corners -> clean on GitHub Light & Dark)
+    pad = 0.14
+    card_w, card_h = fig_w - 2 * pad, fig_h - 2 * pad
+    card_clip = FancyBboxPatch(
+        (pad, pad), card_w, card_h,
+        boxstyle="round,pad=0.0,rounding_size=0.20",
+        facecolor="none", edgecolor="none", zorder=1,
     )
-    ax.add_patch(card)
+    ax.add_patch(card_clip)
 
-    # Title & subtitle (refined editorial serif title + clean humanist sans subtitle)
+    tex = make_scroll_canvas(int(fig_w * 150), int(fig_h * 150), seed=23)
+    im = ax.imshow(tex, extent=[pad, pad + card_w, pad, pad + card_h], origin="upper", zorder=1.1)
+    im.set_clip_path(card_clip)
+
+    # Double scroll hairline border
+    ax.add_patch(FancyBboxPatch(
+        (pad, pad), card_w, card_h,
+        boxstyle="round,pad=0.0,rounding_size=0.20",
+        facecolor="none", edgecolor=COLORS["border"], linewidth=1.35, zorder=2,
+    ))
+    in_p = pad + 0.075
+    ax.add_patch(FancyBboxPatch(
+        (in_p, in_p), fig_w - 2 * in_p, fig_h - 2 * in_p,
+        boxstyle="round,pad=0.0,rounding_size=0.14",
+        facecolor="none", edgecolor=COLORS["border"], linewidth=0.65, alpha=0.65, zorder=2,
+    ))
+
+    # Helpers to map fractional layout nicely into inch coords
+    left_m = 0.54
+    right_m = fig_w - 0.54
+
+    # Title + red cinnabar chop seal 「矩」
+    y_title = fig_h - 0.60
     ax.text(
-        0.045, 0.924, "Juzhen-Bench Leaderboard",
-        color=COLORS["text"], fontsize=18.5, fontweight="semibold",
-        family=font_title, va="center", ha="left",
+        left_m, y_title, "Juzhen-Bench Leaderboard",
+        color=COLORS["ink_dark"], fontsize=18.5, fontweight="semibold",
+        family=font_title, va="center", ha="left", zorder=4,
     )
+    draw_cinnabar_seal(ax, cx=left_m + 3.78, cy=y_title + 0.01, size=0.30, char="矩")
+
     ax.text(
-        0.045, 0.880,
+        left_m, y_title - 0.33,
         "Cross-Platform ML Performance  ·  Reference CPU = 100  ·  Higher is Faster",
-        color=COLORS["muted"], fontsize=9.6, fontweight="normal",
-        family=font_sans, va="center", ha="left",
+        color=COLORS["ink_muted"], fontsize=9.6, fontweight="normal",
+        family=font_sans, va="center", ha="left", zorder=4,
     )
 
-    # Stacked category legend (top-right, cleanly spaced and flush with right edge)
+    # Stacked category legend (top-right, flush with right margin)
     legend_items = [
-        ("Core Ops (20)", COLORS["core_ops"], 0.588),
-        ("Classic Nets (20)", COLORS["classic_nets"], 0.715),
-        ("Generative (60)", COLORS["generative"], 0.855),
+        ("Core Ops (20)", COLORS["core_ops"], 7.06),
+        ("Classic Nets (20)", COLORS["classic_nets"], 8.58),
+        ("Generative (60)", COLORS["generative"], 10.26),
     ]
-    ly = 0.922
     for label, col, lx in legend_items:
-        pill = FancyBboxPatch(
-            (lx, ly - 0.008), 0.013, 0.016,
-            boxstyle="round,pad=0.0,rounding_size=0.004",
-            facecolor=col, edgecolor="none",
-        )
-        ax.add_patch(pill)
+        ax.add_patch(FancyBboxPatch(
+            (lx, y_title - 0.06), 0.15, 0.12,
+            boxstyle="round,pad=0.0,rounding_size=0.035",
+            facecolor=col, edgecolor="none", zorder=4,
+        ))
         ax.text(
-            lx + 0.019, ly, label,
-            color=COLORS["text"], fontsize=9.2, fontweight="medium",
-            family=font_sans, va="center", ha="left",
+            lx + 0.22, y_title, label,
+            color=COLORS["ink_dark"], fontsize=9.2, fontweight="medium",
+            family=font_sans, va="center", ha="left", zorder=4,
         )
 
-    # Subtle header divider
-    ax.plot([0.045, 0.955], [0.850, 0.850], color=COLORS["border"], linewidth=0.9)
+    # Header divider
+    y_hdr_line = fig_h - 1.14
+    ax.plot([left_m, right_m], [y_hdr_line, y_hdr_line], color=COLORS["divider"], linewidth=1.0, zorder=2)
 
     # Bar plot geometry
-    x_rank = 0.054
-    x_label = 0.084
-    x_bar_left = 0.352
-    x_bar_right = 0.835
+    x_rank = 0.65
+    x_label = 1.00
+    x_bar_left = 4.22
+    x_bar_right = 10.02
     bar_span = x_bar_right - x_bar_left
     max_val = 14500.0
+    x_score = 10.84
+    x_mult = right_m
 
-    y_top = 0.778
-    row_step = 0.070
-    gpu_cpu_gap = 0.032
+    y_top = fig_h - 1.66
+    row_step = 0.495
+    gpu_cpu_gap = 0.24
 
     ys = []
     for i in range(n):
         extra = gpu_cpu_gap if i >= 5 else 0.0
         ys.append(y_top - i * row_step - extra)
 
-    y_bottom_grid = ys[-1] - 0.036
-    y_top_grid = ys[0] + 0.032
+    y_bottom_grid = ys[-1] - 0.25
+    y_top_grid = ys[0] + 0.23
 
     # Column header labels
-    y_col_hdr = 0.823
-    ax.text(
-        x_label, y_col_hdr, "HARDWARE",
-        color=COLORS["dim"], fontsize=8.0, fontweight="semibold",
-        family=font_sans, va="center", ha="left",
-    )
-    ax.text(
-        0.903, y_col_hdr, "SCORE",
-        color=COLORS["dim"], fontsize=8.0, fontweight="semibold",
-        family=font_sans, va="center", ha="right",
-    )
-    ax.text(
-        0.955, y_col_hdr, "VS CPU",
-        color=COLORS["dim"], fontsize=8.0, fontweight="semibold",
-        family=font_sans, va="center", ha="right",
-    )
+    y_col_hdr = y_hdr_line - 0.19
+    ax.text(x_label, y_col_hdr, "HARDWARE", color=COLORS["ink_dim"], fontsize=8.0,
+            fontweight="semibold", family=font_sans, va="center", ha="left", zorder=4)
+    ax.text(x_score, y_col_hdr, "SCORE", color=COLORS["ink_dim"], fontsize=8.0,
+            fontweight="semibold", family=font_sans, va="center", ha="right", zorder=4)
+    ax.text(x_mult, y_col_hdr, "VS CPU", color=COLORS["ink_dim"], fontsize=8.0,
+            fontweight="semibold", family=font_sans, va="center", ha="right", zorder=4)
 
-    # Vertical gridlines & axis ticks
+    # Vertical ink-wash gridlines & axis ticks
     ticks = [0, 2000, 4000, 6000, 8000, 10000, 12000, 14000]
     for t in ticks:
         xt = x_bar_left + (t / max_val) * bar_span
         ax.plot(
             [xt, xt], [y_bottom_grid, y_top_grid],
             color=COLORS["border"] if t == 0 else COLORS["grid"],
-            linewidth=0.9 if t == 0 else 0.85,
-            linestyle="-" if t == 0 else "--", zorder=1,
+            linewidth=1.0 if t == 0 else 0.85,
+            linestyle="-" if t == 0 else "--", zorder=1.8,
         )
         lbl = "0" if t == 0 else f"{t // 1000}k"
         ax.text(
-            xt, y_bottom_grid - 0.013, lbl,
-            color=COLORS["dim"], fontsize=8.4, fontweight="normal",
-            va="top", ha="center", family=font_mono,
+            xt, y_bottom_grid - 0.09, lbl,
+            color=COLORS["ink_dim"], fontsize=8.4, fontweight="normal",
+            va="top", ha="center", family=font_mono, zorder=4,
         )
 
-    # Subtle GPU / CPU tier divider
+    # GPU / CPU tier divider
     y_sep = 0.5 * (ys[4] + ys[5])
-    ax.plot(
-        [0.045, 0.955], [y_sep, y_sep],
-        color=COLORS["border"], linewidth=0.9, linestyle=":", zorder=2,
-    )
-    ax.text(
-        0.955, y_sep + 0.008, "↑ GPU",
-        color=COLORS["dim"], fontsize=7.6, fontweight="semibold",
-        family=font_sans, va="bottom", ha="right",
-    )
-    ax.text(
-        0.955, y_sep - 0.008, "↓ CPU",
-        color=COLORS["dim"], fontsize=7.6, fontweight="semibold",
-        family=font_sans, va="top", ha="right",
-    )
+    ax.plot([left_m, right_m], [y_sep, y_sep], color=COLORS["divider"], linewidth=0.95, linestyle=":", zorder=2)
+    ax.text(right_m, y_sep + 0.055, "↑ GPU", color=COLORS["ink_dim"], fontsize=7.6,
+            fontweight="semibold", family=font_sans, va="bottom", ha="right", zorder=4)
+    ax.text(right_m, y_sep - 0.055, "↓ CPU", color=COLORS["ink_dim"], fontsize=7.6,
+            fontweight="semibold", family=font_sans, va="top", ha="right", zorder=4)
 
-    bar_h = 0.035
+    bar_h = 0.245
 
     for idx, (name, backend, kind, c_sc, n_sc, g_sc, total, starred) in enumerate(DEVICES):
         rank = idx + 1
         y = ys[idx]
 
         # Rank number
-        r_col = RANK_COLORS.get(rank, COLORS["dim"])
+        r_col = RANK_COLORS.get(rank, COLORS["ink_dim"])
         ax.text(
             x_rank, y, f"#{rank}",
             color=r_col, fontsize=10.2 if rank <= 3 else 9.4,
             fontweight="semibold" if rank <= 3 else "medium",
-            va="center", ha="center", family=font_mono,
+            va="center", ha="center", family=font_mono, zorder=4,
         )
 
-        # Chip name + backend pill
+        # Chip name + ink-wash backend pill
         ax.text(
-            x_label, y + 0.011, name,
-            color=COLORS["text"], fontsize=10.2, fontweight="semibold",
-            family=font_sans, va="center", ha="left",
+            x_label, y + 0.082, name,
+            color=COLORS["ink_dark"], fontsize=10.1, fontweight="semibold",
+            family=font_sans, va="center", ha="left", zorder=4,
         )
         bg_b, fg_b = BADGE_STYLES[kind]
         ax.text(
-            x_label, y - 0.015, f" {backend} ",
+            x_label, y - 0.105, f" {backend} ",
             color=fg_b, fontsize=7.4, fontweight="medium",
-            family=font_sans, va="center", ha="left",
+            family=font_sans, va="center", ha="left", zorder=4,
             bbox=dict(
-                boxstyle="round,pad=0.18,rounding_size=0.25",
+                boxstyle="round,pad=0.18,rounding_size=0.22",
                 facecolor=bg_b, edgecolor="none",
             ),
         )
 
-        # Honest linear stacked bar width
-        total_w = max(0.0022, (total / max_val) * bar_span)
+        # Linear stacked bar (黛青 + 赭石 + 朱砂)
+        total_w = max(0.028, (total / max_val) * bar_span)
         seg_sum = c_sc + n_sc + g_sc
         w_c = (c_sc / seg_sum) * total_w
         w_n = (n_sc / seg_sum) * total_w
         w_g = (g_sc / seg_sum) * total_w
 
-        rnd = min(0.0045, total_w * 0.35)
+        rnd = min(0.045, total_w * 0.35)
         clip_pill = FancyBboxPatch(
             (x_bar_left, y - bar_h / 2), total_w, bar_h,
             boxstyle=f"round,pad=0.0,rounding_size={rnd}",
@@ -250,7 +350,7 @@ def render_chart(out_path: Path) -> None:
         ):
             rect = Rectangle(
                 (x_cur, y - bar_h / 2), seg_w, bar_h,
-                facecolor=seg_col, edgecolor="none", zorder=3,
+                facecolor=seg_col, edgecolor="none", alpha=0.94, zorder=3,
             )
             rect.set_clip_path(clip_pill)
             ax.add_patch(rect)
@@ -261,27 +361,27 @@ def render_chart(out_path: Path) -> None:
         mult_str = f"{total / 100.0:.1f}×"
 
         ax.text(
-            0.903, y, score_str,
-            color=COLORS["text"], fontsize=10.2, fontweight="semibold",
-            va="center", ha="right", family=font_mono,
+            x_score, y, score_str,
+            color=COLORS["ink_dark"], fontsize=10.2, fontweight="semibold",
+            va="center", ha="right", family=font_mono, zorder=4,
         )
         ax.text(
-            0.955, y, mult_str,
-            color=COLORS["muted"], fontsize=8.8, fontweight="normal",
-            va="center", ha="right", family=font_mono,
+            x_mult, y, mult_str,
+            color=COLORS["ink_muted"], fontsize=8.8, fontweight="normal",
+            va="center", ha="right", family=font_mono, zorder=4,
         )
 
     # Footer footnote
     ax.text(
-        0.045, 0.045,
+        left_m, 0.38,
         "* Apple M5 Pro CPU normalized over 90/100 active weight (macOS wheel binds Conv2d to Metal GPU).  "
         "Powered by Juzhen (FP32).",
-        color=COLORS["dim"], fontsize=8.1, fontweight="normal",
-        family=font_sans, va="center", ha="left",
+        color=COLORS["ink_dim"], fontsize=8.1, fontweight="normal",
+        family=font_sans, va="center", ha="left", zorder=4,
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=200, facecolor=COLORS["bg"])
+    fig.savefig(out_path, dpi=200, transparent=True)
     plt.close(fig)
     print(f"Saved {out_path} (fonts: title={font_title}, sans={font_sans}, mono={font_mono})")
 
