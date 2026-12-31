@@ -42,7 +42,7 @@ def _missing_juzhen_message():
 def run_benchmark(device=None, quick=False, seed=42, json_out=None, verbose=False, quiet=False):
     """Programmatic entrypoint (convenient for Jupyter / Google Colab).
 
-    By default prints a categorized bar-chart score card (Basic / Fundamental / Advanced / Total).
+    By default prints a categorized bar-chart score card (Core Ops / Classic Nets / Generative / Total).
     Pass verbose=True for per-step latencies, throughputs, and full hardware details.
     """
     try:

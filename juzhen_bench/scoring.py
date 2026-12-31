@@ -8,9 +8,9 @@ if TYPE_CHECKING:
     from .tasks import TaskResult
 
 CATEGORY_META = [
-    ("basic", "Basic / 基础 (GEMM & JVP)", 20.0),
-    ("fundamental", "Fundamental / 基本 (MLP & CNN)", 20.0),
-    ("advanced", "Advanced / 高级 (Transformers)", 60.0),
+    ("core_ops", "Core Ops (GEMM & JVP/VJP)", 20.0),
+    ("classic_nets", "Classic Nets (MLP & CNN)", 20.0),
+    ("generative", "Generative (Diffusion & CharLM Transformers)", 60.0),
 ]
 
 
@@ -67,9 +67,9 @@ import os
 import sys
 
 SIMPLE_CATEGORIES = [
-    ("basic", "Basic", "\033[96m"),           # bright cyan
-    ("fundamental", "Fundamental", "\033[94m"),  # bright blue
-    ("advanced", "Advanced", "\033[95m"),     # bright magenta
+    ("core_ops", "Core Ops", "\033[96m"),           # bright cyan
+    ("classic_nets", "Classic Nets", "\033[94m"),   # bright blue
+    ("generative", "Generative", "\033[95m"),       # bright magenta
 ]
 
 
@@ -187,14 +187,14 @@ def format_simple_report(sys_info: Dict, results: List[TaskResult], summary: Dic
         tot = summary["raw_total_score"]
         suffix = f" {DIM}({tot / 100.0:.1f}{mul} ref CPU){RST}"
 
-    b_sc = summary["categories"]["basic"]["normalized_score"]
-    f_sc = summary["categories"]["fundamental"]["normalized_score"]
-    a_sc = summary["categories"]["advanced"]["normalized_score"]
+    c_sc = summary["categories"]["core_ops"]["normalized_score"]
+    n_sc = summary["categories"]["classic_nets"]["normalized_score"]
+    g_sc = summary["categories"]["generative"]["normalized_score"]
     lines.append(
         f"{BOLD}{GREEN}Total: {tot:,.1f}{RST}{suffix}"
     )
     lines.append(
-        f"  {DIM}Basic {b_sc:,.1f}  |  Fundamental {f_sc:,.1f}  |  Advanced {a_sc:,.1f}{RST}"
+        f"  {DIM}Core Ops {c_sc:,.1f}  |  Classic Nets {n_sc:,.1f}  |  Generative {g_sc:,.1f}{RST}"
     )
     return "\n".join(lines)
 

@@ -50,7 +50,7 @@ uvx --refresh --from "juzhen-bench[cpu]" juzhen-bench
 <details>
 <summary>Detailed category scores table</summary>
 
-| Rank | Hardware & Backend | Basic (20) | Fundamental (20) | Advanced (60) | **Total** | **vs Ref CPU** |
+| Rank | Hardware & Backend | Core Ops (20) | Classic Nets (20) | Generative (60) | **Total** | **vs Ref CPU** |
 |---:|---|---:|---:|---:|---:|---:|
 | 1 | **NVIDIA GeForce RTX 4090 (CUDA)** | `1,641.3` | `5,525.8` | `6,792.1` | **`13,959.1`** | `139.6×` |
 | 2 | **NVIDIA L4 (CUDA)** | `613.0` | `1,954.8` | `3,021.4` | **`5,589.2`** | `55.9×` |
@@ -84,7 +84,7 @@ $$\text{score}_i = w_i \times \frac{T_i^{\text{ref}}}{T_i}, \qquad \text{speedup
 
 ### Tasks & What Each Measures
 
-#### 1. Basic (`20` pts) — Core Linear Algebra & Automatic Differentiation
+#### 1. Core Ops (`20` pts) — Linear Algebra & Automatic Differentiation
 
 | Task | Wt | Workload | Performance Dimension Tested |
 |---|---:|---|---|
@@ -92,7 +92,7 @@ $$\text{score}_i = w_i \times \frac{T_i^{\text{ref}}}{T_i}, \qquad \text{speedup
 | **JVP Forward** | 5 | Forward-mode Jacobian-vector product (`net.jvp`) through a 4-block bidirectional Transformer (`batch=16, seq=64, d=256`) | Forward-mode AD efficiency and tangent-propagation overhead (critical for MeanFlow, PINNs, Neural ODEs, and Hessian-vector products) |
 | **VJP Backward** | 5 | Reverse-mode forward + MSE loss + backward pass through the same 4-block Transformer | Standard backpropagation throughput, activation memory traffic, and gradient accumulation efficiency |
 
-#### 2. Fundamental (`20` pts, `32×32` synthetic data) — Classic Deep Learning Workloads
+#### 2. Classic Nets (`20` pts, `32×32` synthetic data) — MLP & CNN Workloads
 
 | Task | Wt | Workload | Performance Dimension Tested |
 |---|---:|---|---|
@@ -101,9 +101,9 @@ $$\text{score}_i = w_i \times \frac{T_i^{\text{ref}}}{T_i}, \qquad \text{speedup
 | **CNN Train** | 5 | 3-layer `Conv2d` (`1→64→128→128`, 3×3 kernels with strided downsampling) + MLP head (`batch=128`) + `AdamW` | Convolution kernel performance (`cuDNN`, `MIOpen`, `MPSGraph`, CPU im2col+GEMM), spatial cache locality, and feature-map memory bandwidth |
 | **CNN Inference** | 5 | Forward pass (`net.predict`) of the same CNN (`batch=128`) | Batched vision inference throughput and convolution forward-kernel efficiency |
 
-#### 3. Advanced (`60` pts, `3×32×32` synthetic data) — Modern Generative Transformer Workloads
+#### 3. Generative (`60` pts, `3×32×32` synthetic data) — Diffusion & Autoregressive Transformers
 
-All six advanced tasks use a 4-block Transformer backbone (`d_model=256, d_ff=1024, 4 heads`):
+All six generative tasks use a 4-block Transformer backbone (`d_model=256, d_ff=1024, 4 heads`):
 
 | Task | Wt | Workload | Performance Dimension Tested |
 |---|---:|---|---|

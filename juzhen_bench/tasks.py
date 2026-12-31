@@ -12,7 +12,7 @@ from juzhen import nn, optim
 @dataclass
 class TaskSpec:
     key: str
-    category: str       # "basic" | "fundamental" | "advanced"
+    category: str       # "core_ops" | "classic_nets" | "generative"
     name: str
     weight: float
     unit: str           # e.g. "TFLOPS", "samples/s", "img/s", "tok/s"
@@ -34,36 +34,36 @@ class TaskResult:
 # Reference timings (ms/step) calibrated to a 100-point baseline CPU
 # (Google Colab Intel Xeon @ 2.20 GHz, FP32). Faster hardware scales linearly above 100.
 TASK_SPECS: List[TaskSpec] = [
-    # 基础 (Basic / Core Ops: 20 pts)
-    TaskSpec("gemm_5000", "basic", "GEMM 5000x5000", 10.0, "TFLOPS", 375.0,
+    # Core Ops (GEMM & JVP/VJP: 20 pts)
+    TaskSpec("gemm_5000", "core_ops", "GEMM 5000x5000", 10.0, "TFLOPS", 375.0,
              "FP32 5000x5000 matrix multiplication (250 GFLOPs)"),
-    TaskSpec("jvp_fwd", "basic", "JVP Forward (Transformer)", 5.0, "samples/s", 180.0,
+    TaskSpec("jvp_fwd", "core_ops", "JVP Forward (Transformer)", 5.0, "samples/s", 180.0,
              "Forward-mode Jacobian-vector product on 4-block Transformer"),
-    TaskSpec("jvp_bwd", "basic", "VJP Backward (Transformer)", 5.0, "samples/s", 210.0,
+    TaskSpec("jvp_bwd", "core_ops", "VJP Backward (Transformer)", 5.0, "samples/s", 210.0,
              "Reverse-mode forward+backward pass on 4-block Transformer"),
 
-    # 基本 (Fundamentals on random 32x32 data: 20 pts)
-    TaskSpec("mlp_train", "fundamental", "MLP Train (32x32)", 5.0, "samples/s", 40.0,
+    # Classic Nets (MLP & CNN on random 32x32 data: 20 pts)
+    TaskSpec("mlp_train", "classic_nets", "MLP Train (32x32)", 5.0, "samples/s", 40.0,
              "3-hidden-layer MLP training step (batch=256, 32x32 -> 1024-1024-512 -> 10)"),
-    TaskSpec("mlp_infer", "fundamental", "MLP Inference (32x32)", 5.0, "samples/s", 10.0,
+    TaskSpec("mlp_infer", "classic_nets", "MLP Inference (32x32)", 5.0, "samples/s", 10.0,
              "3-hidden-layer MLP forward inference (batch=256, 32x32 -> 1024-1024-512 -> 10)"),
-    TaskSpec("cnn_train", "fundamental", "CNN Train (1x32x32)", 5.0, "samples/s", 620.0,
+    TaskSpec("cnn_train", "classic_nets", "CNN Train (1x32x32)", 5.0, "samples/s", 620.0,
              "3-Conv (64-128-128) + MLP CNN training step (batch=128, 1x32x32 -> 10)"),
-    TaskSpec("cnn_infer", "fundamental", "CNN Inference (1x32x32)", 5.0, "samples/s", 180.0,
+    TaskSpec("cnn_infer", "classic_nets", "CNN Inference (1x32x32)", 5.0, "samples/s", 180.0,
              "3-Conv (64-128-128) + MLP CNN forward inference (batch=128, 1x32x32 -> 10)"),
 
-    # 高级 (Advanced Transformers on random 3x32x32 data: 60 pts)
-    TaskSpec("cont_diff_train", "advanced", "Continuous Diffusion Train", 10.0, "img/s", 250.0,
+    # Generative (Transformers on random 3x32x32 data: 60 pts)
+    TaskSpec("cont_diff_train", "generative", "Continuous Diffusion Train", 10.0, "img/s", 250.0,
              "DiT Rectified Flow training on 3x32x32 (4x4 patches, 4-block bidirectional Transformer)"),
-    TaskSpec("cont_diff_infer", "advanced", "Continuous Diffusion Infer", 10.0, "img/s", 970.0,
+    TaskSpec("cont_diff_infer", "generative", "Continuous Diffusion Infer", 10.0, "img/s", 970.0,
              "DiT 8-step Euler denoising sampling on 3x32x32 (batch=16)"),
-    TaskSpec("disc_diff_train", "advanced", "Discrete Diffusion Train", 10.0, "tok/s", 500.0,
+    TaskSpec("disc_diff_train", "generative", "Discrete Diffusion Train", 10.0, "tok/s", 500.0,
              "Masked discrete diffusion (MDLM) training (seq=128, 4-block bidirectional Transformer)"),
-    TaskSpec("disc_diff_infer", "advanced", "Discrete Diffusion Infer", 10.0, "tok/s", 1800.0,
+    TaskSpec("disc_diff_infer", "generative", "Discrete Diffusion Infer", 10.0, "tok/s", 1800.0,
              "Masked discrete diffusion 8-step parallel unmasking (seq=128, batch=16)"),
-    TaskSpec("ar_lm_train", "advanced", "Autoregressive CharLM Train", 10.0, "tok/s", 520.0,
+    TaskSpec("ar_lm_train", "generative", "Autoregressive CharLM Train", 10.0, "tok/s", 520.0,
              "Causal char-level Transformer training (seq=128, V=256, batch=16)"),
-    TaskSpec("ar_lm_infer", "advanced", "Autoregressive CharLM Infer", 10.0, "tok/s", 310.0,
+    TaskSpec("ar_lm_infer", "generative", "Autoregressive CharLM Infer", 10.0, "tok/s", 310.0,
              "Causal char-level Transformer autoregressive generation (16 tokens, batch=1)"),
 ]
 

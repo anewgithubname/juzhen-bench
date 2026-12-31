@@ -83,9 +83,9 @@ def render_chart(out_path: Path) -> None:
 
     # Stacked category legend (top-right, cleanly spaced and right-aligned)
     legend_items = [
-        ("Basic (20)", COLORS["basic"], 0.578),
-        ("Fundamental (20)", COLORS["fundamental"], 0.693),
-        ("Advanced (60)", COLORS["advanced"], 0.844),
+        ("Core Ops (20)", COLORS["basic"], 0.548),
+        ("Classic Nets (20)", COLORS["fundamental"], 0.680),
+        ("Generative (60)", COLORS["advanced"], 0.832),
     ]
     ly = 0.922
     for label, col, lx in legend_items:
