@@ -533,7 +533,6 @@ code, pre {
   gap: 7px;
 }
 
-.term-mode-btn,
 .copy-btn {
   display: inline-flex;
   align-items: center;
@@ -549,7 +548,6 @@ code, pre {
   transition: all 0.15s ease;
 }
 
-.term-mode-btn:hover,
 .copy-btn:hover {
   background: #3A3630;
   border-color: #635D54;
@@ -581,26 +579,6 @@ code, pre {
   user-select: none;
   margin-right: 8px;
 }
-
-.sample-output {
-  display: none;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  line-height: 1.48;
-  color: #DFD9CE;
-  white-space: pre;
-  overflow-x: auto;
-}
-
-.sample-output.active { display: block; }
-.terminal-code.hidden { display: none; }
-
-.sample-output .out-head { color: #FFFFFF; font-weight: 700; }
-.sample-output .out-dim { color: #8A847A; }
-.sample-output .out-core { color: #E8E2D7; }
-.sample-output .out-classic { color: #A6A199; }
-.sample-output .out-gen { color: #E05A54; }
 
 .colab-callout {
   display: none;

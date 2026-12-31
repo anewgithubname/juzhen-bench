@@ -159,36 +159,12 @@
                 <span class="terminal-shell-label" id="terminal-shell-label">zsh · macOS (arm64)</span>
               </div>
               <div class="terminal-bar-actions">
-                <button type="button" class="term-mode-btn" id="toggle-sample-btn" data-i18n="btn_sample_out">Output</button>
                 <button type="button" class="copy-btn" id="copy-cmd-btn" data-i18n="btn_copy">Copy</button>
               </div>
             </div>
 
             <div class="terminal-body">
               <pre class="terminal-code" id="terminal-code"></pre>
-              <pre class="sample-output" id="sample-output"><span class="out-head">juzhen-bench  |  GPU: Apple M5 Pro (metal)</span>
-<span class="out-dim">═══════════════════════════════════════════════════════════════════════════</span>
-<span class="out-head">Core Ops (20)</span>                                              Score    vs CPU
-  GEMM 5000x5000               <span class="out-core">███▋</span>                         86.8      8.7x
-  JVP Forward (Transformer)    <span class="out-core">█████████████▌</span>              163.0     32.6x
-  VJP Backward (Transformer)   <span class="out-core">████████████▏</span>               146.5     29.3x
-<span class="out-dim">───────────────────────────────────────────────────────────────────────────</span>
-<span class="out-head">Classic Nets (20)</span>
-  MLP Train (32x32)            <span class="out-classic">█████████▍</span>                  113.1     22.6x
-  MLP Inference (32x32)        <span class="out-classic">███████▋</span>                     92.8     18.6x
-  CNN Train (1x32x32)          <span class="out-classic">█████████████▋</span>              164.0     32.8x
-  CNN Inference (1x32x32)      <span class="out-classic">████████████████▊</span>           202.6     40.5x
-<span class="out-dim">───────────────────────────────────────────────────────────────────────────</span>
-<span class="out-head">Generative (60)</span>
-  Continuous Diffusion Train   <span class="out-gen">██████████████▏</span>             341.4     34.1x
-  Continuous Diffusion Infer   <span class="out-gen">████████████████████████</span>    579.0     57.9x
-  Discrete Diffusion Train     <span class="out-gen">█████████████▍</span>              323.8     32.4x
-  Discrete Diffusion Infer     <span class="out-gen">██████████████▊</span>             355.9     35.6x
-  Autoregressive CharLM Train  <span class="out-gen">██████████████</span>              338.2     33.8x
-  Autoregressive CharLM Infer  <span class="out-gen">█████▌</span>                      133.7     13.4x
-<span class="out-dim">═══════════════════════════════════════════════════════════════════════════</span>
-<span class="out-head">Total: 3,040.8  (30.4x ref CPU)</span>
-  Core Ops 396.3  |  Classic Nets 572.5  |  Generative 2,072.0</pre>
             </div>
 
             <div class="colab-callout" id="colab-callout">

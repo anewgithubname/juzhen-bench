@@ -424,8 +424,6 @@ const I18N = {
     tab_cpu: "CPU",
     tab_rocm: "AMD",
     tab_colab: "Colab",
-    btn_sample_out: "Output",
-    btn_show_cmd: "Command",
     btn_copy: "Copy",
     btn_copied: "Copied ✓",
     colab_desc: "Run in browser on free Colab GPU/CPU.",
@@ -486,8 +484,6 @@ const I18N = {
     tab_cpu: "CPU",
     tab_rocm: "AMD",
     tab_colab: "Colab",
-    btn_sample_out: "输出示例",
-    btn_show_cmd: "查看命令",
     btn_copy: "复制",
     btn_copied: "已复制 ✓",
     colab_desc: "浏览器一键在免费 Colab 上运行。",
@@ -540,7 +536,6 @@ const state = {
   scale: "linear",
   view: "chart",
   platform: "metal",
-  showOutput: false,
   openTaskIds: new Set(),
 };
 
@@ -835,28 +830,19 @@ function buildCommand() {
 function renderRunner() {
   const p = PLATFORMS[state.platform];
   const cmd = buildCommand();
-  const dict = I18N[state.lang];
 
   document.getElementById("terminal-shell-label").textContent = p.shell;
   const codeEl = document.getElementById("terminal-code");
-  const sampleEl = document.getElementById("sample-output");
   const colabCallout = document.getElementById("colab-callout");
   const flagsRow = document.getElementById("flag-chips");
-  const copyBtn = document.getElementById("copy-cmd-btn");
-  const modeBtn = document.getElementById("toggle-sample-btn");
 
   codeEl.innerHTML = p.colab
     ? escapeHtml(cmd)
     : `<span class="prompt-sym">${p.prompt}</span>${escapeHtml(cmd)}`;
 
-  colabCallout.classList.toggle("active", p.colab && !state.showOutput);
+  colabCallout.classList.toggle("active", p.colab);
   flagsRow.style.opacity = p.colab ? "0.4" : "1";
   flagsRow.style.pointerEvents = p.colab ? "none" : "auto";
-  copyBtn.style.display = state.showOutput ? "none" : "inline-flex";
-
-  codeEl.classList.toggle("hidden", state.showOutput);
-  sampleEl.classList.toggle("active", state.showOutput);
-  modeBtn.textContent = state.showOutput ? dict.btn_show_cmd : dict.btn_sample_out;
 }
 
 /* ---------- Language Switch ---------- */
@@ -923,7 +909,6 @@ function init() {
   document.querySelectorAll(".platform-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       state.platform = tab.dataset.platform;
-      state.showOutput = false;
       document.querySelectorAll(".platform-tab").forEach((t) => t.classList.toggle("active", t === tab));
       renderRunner();
     });
@@ -932,14 +917,8 @@ function init() {
   document.querySelectorAll(".flag-chip input").forEach((cb) => {
     cb.addEventListener("change", () => {
       cb.closest(".flag-chip").classList.toggle("checked", cb.checked);
-      state.showOutput = false;
       renderRunner();
     });
-  });
-
-  document.getElementById("toggle-sample-btn").addEventListener("click", () => {
-    state.showOutput = !state.showOutput;
-    renderRunner();
   });
 
   const copyBtn = document.getElementById("copy-cmd-btn");
