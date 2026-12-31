@@ -1,57 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="juzhen-bench ink-splash logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="juzhen-bench calligraphy logo">
   <defs>
     <linearGradient id="xuanPaper" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F8F4ED"/>
-      <stop offset="100%" stop-color="#ECE6DA"/>
+      <stop offset="0%" stop-color="#F9F6F0"/>
+      <stop offset="100%" stop-color="#EFEAE0"/>
     </linearGradient>
-    <radialGradient id="inkWash1" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#1B1A18" stop-opacity="0.16"/>
-      <stop offset="70%" stop-color="#1B1A18" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#1B1A18" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="redWash" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#B82924" stop-opacity="0.18"/>
-      <stop offset="75%" stop-color="#B82924" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#B82924" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="tileClip">
-      <rect x="16" y="16" width="480" height="480" rx="106"/>
-    </clipPath>
   </defs>
 
-  <rect x="16" y="16" width="480" height="480" rx="106" fill="url(#xuanPaper)" stroke="#CFC9BE" stroke-width="5"/>
+  <rect x="16" y="16" width="480" height="480" rx="106" fill="url(#xuanPaper)" stroke="#D1CBBF" stroke-width="5"/>
+  <rect x="34" y="34" width="444" height="444" rx="90" fill="none" stroke="#D1CBBF" stroke-width="2" stroke-opacity="0.55"/>
 
-  <!-- Organic ink-splash (泼墨) washes & splatter droplets -->
-  <g clip-path="url(#tileClip)">
-    <ellipse cx="155" cy="365" rx="170" ry="125" transform="rotate(-18 155 365)" fill="url(#inkWash1)"/>
-    <ellipse cx="365" cy="145" rx="145" ry="110" transform="rotate(22 365 145)" fill="url(#inkWash1)"/>
-    <ellipse cx="395" cy="120" rx="80" ry="65" fill="url(#redWash)"/>
-    <circle cx="88" cy="396" r="7" fill="#1B1A18" fill-opacity="0.24"/>
-    <circle cx="64" cy="366" r="4" fill="#1B1A18" fill-opacity="0.20"/>
-    <circle cx="118" cy="436" r="5" fill="#7E7B75" fill-opacity="0.25"/>
-    <circle cx="428" cy="96" r="6" fill="#B82924" fill-opacity="0.32"/>
-    <circle cx="446" cy="134" r="3.5" fill="#1B1A18" fill-opacity="0.24"/>
-    <circle cx="388" cy="70" r="4" fill="#B82924" fill-opacity="0.26"/>
-  </g>
-
-  <rect x="34" y="34" width="444" height="444" rx="90" fill="none" stroke="#CFC9BE" stroke-width="2" stroke-opacity="0.55"/>
-
-  <!-- Charred-ink Matrix Brackets [  ] -->
   <path d="M 130 104 H 98 V 408 H 130"
-        fill="none" stroke="#1B1A18" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        fill="none" stroke="#1A1917" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M 382 104 H 414 V 408 H 382"
-        fill="none" stroke="#1B1A18" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        fill="none" stroke="#1A1917" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- 3x4 Matrix Benchmark Cells (焦墨黑 / 淡墨灰 / 朱砂红) -->
   <g>
-    <rect x="154" y="329" width="56" height="52" rx="10" fill="#1B1A18" fill-opacity="0.96"/>
-    <rect x="154" y="263" width="56" height="52" rx="10" fill="#1B1A18" fill-opacity="0.96"/>
-    <rect x="154" y="197" width="56" height="52" rx="10" fill="#E2DDD4" fill-opacity="0.78"/>
-    <rect x="154" y="131" width="56" height="52" rx="10" fill="#E2DDD4" fill-opacity="0.78"/>
-    <rect x="228" y="329" width="56" height="52" rx="10" fill="#7E7B75" fill-opacity="0.96"/>
-    <rect x="228" y="263" width="56" height="52" rx="10" fill="#7E7B75" fill-opacity="0.96"/>
-    <rect x="228" y="197" width="56" height="52" rx="10" fill="#7E7B75" fill-opacity="0.96"/>
-    <rect x="228" y="131" width="56" height="52" rx="10" fill="#E2DDD4" fill-opacity="0.78"/>
+    <rect x="154" y="329" width="56" height="52" rx="10" fill="#1A1917" fill-opacity="0.96"/>
+    <rect x="154" y="263" width="56" height="52" rx="10" fill="#1A1917" fill-opacity="0.96"/>
+    <rect x="154" y="197" width="56" height="52" rx="10" fill="#E3DED5" fill-opacity="0.78"/>
+    <rect x="154" y="131" width="56" height="52" rx="10" fill="#E3DED5" fill-opacity="0.78"/>
+    <rect x="228" y="329" width="56" height="52" rx="10" fill="#7B7872" fill-opacity="0.96"/>
+    <rect x="228" y="263" width="56" height="52" rx="10" fill="#7B7872" fill-opacity="0.96"/>
+    <rect x="228" y="197" width="56" height="52" rx="10" fill="#7B7872" fill-opacity="0.96"/>
+    <rect x="228" y="131" width="56" height="52" rx="10" fill="#E3DED5" fill-opacity="0.78"/>
     <rect x="302" y="329" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
     <rect x="302" y="263" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
     <rect x="302" y="197" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
