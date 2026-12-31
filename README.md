@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://anewgithubname.github.io/juzhen-bench/"><img src="https://img.shields.io/badge/Website-juzhen--bench-B82924?style=flat" alt="Website" /></a>
   <a href="https://pypi.org/project/juzhen-bench/"><img src="https://img.shields.io/pypi/v/juzhen-bench" alt="PyPI" /></a>
   <a href="https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
 </p>

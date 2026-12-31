@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>juzhen-bench — Cross-Platform ML Benchmark Suite</title>
+  <meta
+    name="description"
+    content="Lightweight cross-platform machine learning benchmark built on Juzhen. Measure identical FP32 ML training and inference workloads across CPU, NVIDIA CUDA, AMD ROCm, and Apple Metal."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="juzhen-bench — Cross-Platform ML Benchmark" />
+  <meta
+    property="og:description"
+    content="One codebase. Every accelerator. 13 FP32 ML benchmarks across CPU, CUDA, ROCm, and Apple Metal anchored to Reference CPU = 100."
+  />
+  <meta
+    property="og:image"
+    content="https://anewgithubname.github.io/juzhen-bench/assets/logo.png"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,600;0,700;1,500&family=Noto+Serif+SC:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Editorial Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#top" aria-label="juzhen-bench home">
+        <img class="brand-icon" src="assets/icon.png" alt="juzhen-bench matrix brush icon" />
+        <span class="brand-name">juzhen-bench</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#leaderboard" data-i18n="nav_leaderboard">Leaderboard</a>
+        <a href="#run" data-i18n="nav_run">Run</a>
+        <a href="#suite" data-i18n="nav_suite">Benchmark Suite</a>
+        <a href="#methodology" data-i18n="nav_method">Methodology</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="en" id="lang-en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh" id="lang-zh">中文</button>
+        </div>
+
+        <a
+          class="header-pill-link hide-mobile"
+          href="https://pypi.org/project/juzhen-bench/"
+          target="_blank"
+          rel="noopener"
+          aria-label="juzhen-bench on PyPI"
+        >
+          <span>PyPI</span>
+        </a>
+
+        <a
+          class="header-pill-link"
+          href="https://github.com/anewgithubname/juzhen-bench"
+          target="_blank"
+          rel="noopener"
+          aria-label="juzhen-bench on GitHub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.1-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.95 10.95 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span data-i18n="hero_eyebrow">Cross-Platform ML Benchmark · FP32</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n-html="hero_title">One codebase.<br>Every accelerator.</h1>
+
+          <p class="hero-lead" data-i18n-html="hero_lead">
+            <strong>juzhen-bench</strong> is a lightweight, standalone machine learning benchmark suite built on
+            <a href="https://github.com/anewgithubname/Juzhen" target="_blank" rel="noopener">Juzhen</a>.
+            It runs the exact same 13 FP32 training and inference workloads across CPUs, NVIDIA CUDA, AMD ROCm, and Apple Metal, anchored to a 100-point reference CPU.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#run" class="btn btn-primary" id="hero-cta-run" data-i18n="cta_run">Run with uvx</a>
+            <a
+              href="https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-cinnabar"
+              id="hero-cta-colab"
+              data-i18n="cta_colab"
+            >Open in Colab</a>
+            <a
+              href="https://github.com/anewgithubname/juzhen-bench"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-secondary"
+              id="hero-cta-github"
+              data-i18n="cta_github"
+            >GitHub Repo</a>
+          </div>
+
+          <div class="hero-ledger" aria-label="Benchmark highlights">
+            <div class="ledger-item">
+              <span class="ledger-value">13</span>
+              <span class="ledger-label" data-i18n="ledger_tasks">ML Workloads</span>
+            </div>
+            <div class="ledger-item">
+              <span class="ledger-value">4</span>
+              <span class="ledger-label" data-i18n="ledger_backends">Hardware Backends</span>
+            </div>
+            <div class="ledger-item">
+              <span class="ledger-value">100</span>
+              <span class="ledger-label" data-i18n="ledger_ref">Reference CPU Anchor</span>
+            </div>
+            <div class="ledger-item">
+              <span class="ledger-value accent">139.6×</span>
+              <span class="ledger-label" data-i18n="ledger_top">RTX 4090 vs Ref CPU</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Museum Seal-Plate with Tang-dynasty Ouyang Xun 「矩」 -->
+        <aside class="hero-emblem-card" aria-label="juzhen calligraphy emblem">
+          <div class="emblem-stage">
+            <img
+              class="emblem-ju"
+              src="assets/calligraphy_ju.png"
+              alt="Authentic Tang-dynasty calligraphy of the character 矩 (Matrix) by Ouyang Xun"
+            />
+            <span class="chop-seal" aria-hidden="true">矩</span>
+          </div>
+          <div class="emblem-caption">
+            <span class="emblem-caption-zh" data-i18n="emblem_credit_en">Ouyang Xun (Tang) · CC0</span>
+            <span>CPU · CUDA · ROCM · METAL</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive Leaderboard -->
+    <section class="section" id="leaderboard">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="lb_kicker">01 · Performance Rankings</div>
+            <h2 class="section-title" data-i18n="lb_title">Cross-Platform Leaderboard</h2>
+            <p class="section-subtitle" data-i18n="lb_subtitle">
+              Measured FP32 scores across desktop GPUs, laptop GPUs, Apple Silicon, and CPUs. Higher is faster.
+            </p>
+          </div>
+        </div>
+
+        <div class="lb-controls">
+          <div class="control-group">
+            <div class="seg-control" role="group" aria-label="Device filter">
+              <button type="button" class="seg-btn active" data-lb-filter="all" id="filter-all" data-i18n="filter_all">All (9)</button>
+              <button type="button" class="seg-btn" data-lb-filter="gpu" id="filter-gpu" data-i18n="filter_gpu">GPU (5)</button>
+              <button type="button" class="seg-btn" data-lb-filter="cpu" id="filter-cpu" data-i18n="filter_cpu">CPU (4)</button>
+            </div>
+
+            <select class="sort-select" id="lb-sort" aria-label="Sort leaderboard by category">
+              <option value="total" data-i18n="sort_total">Sort: Total Score</option>
+              <option value="core_ops" data-i18n="sort_core">Sort: Core Ops (20)</option>
+              <option value="classic_nets" data-i18n="sort_classic">Sort: Classic Nets (20)</option>
+              <option value="generative" data-i18n="sort_gen">Sort: Generative (60)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="seg-control" role="group" aria-label="Bar scale">
+              <button type="button" class="seg-btn active" data-lb-scale="linear" id="scale-linear" data-i18n="scale_linear">Linear</button>
+              <button type="button" class="seg-btn" data-lb-scale="log" id="scale-log" data-i18n="scale_log">Log</button>
+            </div>
+
+            <div class="seg-control" role="group" aria-label="Display mode">
+              <button type="button" class="seg-btn active" data-lb-view="chart" id="view-chart" data-i18n="view_chart">Chart</button>
+              <button type="button" class="seg-btn" data-lb-view="table" id="view-table" data-i18n="view_table">Table</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lb-card">
+          <div class="lb-card-top">
+            <span class="lb-card-meta" data-i18n="lb_card_meta">Reference CPU = 100 · Stacked by category weight</span>
+            <div class="lb-legend">
+              <span class="legend-item"><span class="legend-swatch swatch-core"></span><span data-i18n="legend_core">Core Ops (20)</span></span>
+              <span class="legend-item"><span class="legend-swatch swatch-classic"></span><span data-i18n="legend_classic">Classic Nets (20)</span></span>
+              <span class="legend-item"><span class="legend-swatch swatch-gen"></span><span data-i18n="legend_gen">Generative (60)</span></span>
+            </div>
+          </div>
+
+          <!-- Chart View -->
+          <div class="lb-chart-wrap" id="lb-chart-wrap">
+            <div class="lb-col-headers">
+              <span></span>
+              <span data-i18n="col_hw">Hardware</span>
+              <span></span>
+              <span class="col-right" data-i18n="col_score">Score</span>
+              <span class="col-right col-ratio" data-i18n="col_ratio">vs CPU</span>
+            </div>
+
+            <div class="lb-rows" id="lb-rows"></div>
+
+            <!-- Authentic Ouyang Xun 「矩」 + Red Chop in lower-right negative space -->
+            <div class="lb-watermark" id="lb-watermark" aria-hidden="true">
+              <img src="assets/calligraphy_ju.png" alt="" />
+              <span class="chop-seal">矩</span>
+            </div>
+          </div>
+
+          <!-- Table View -->
+          <div class="lb-table-wrap" id="lb-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th data-i18n="col_hw">Hardware</th>
+                  <th class="num">Core Ops (20)</th>
+                  <th class="num">Classic Nets (20)</th>
+                  <th class="num">Generative (60)</th>
+                  <th class="num" data-i18n="col_score">Score</th>
+                  <th class="num" data-i18n="col_ratio">vs CPU</th>
+                </tr>
+              </thead>
+              <tbody id="lb-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="lb-card-footer">
+            <span data-i18n="lb_footnote">
+              * Apple M5 Pro CPU is normalized over 90/100 active weight (macOS wheel binds Conv2d to Metal GPU). Powered by Juzhen FP32.
+            </span>
+            <div class="lb-footer-links">
+              <a class="text-link" href="assets/leaderboard.png" download="juzhen-bench-leaderboard.png" data-i18n="lb_download_png">
+                Download PNG Chart
+              </a>
+              <a
+                class="text-link"
+                href="https://github.com/anewgithubname/juzhen-bench/issues/new?title=%5BLeaderboard%5D+Add+my+hardware+result&body=Paste+your+juzhen-bench+output+below%3A%0A%0A%60%60%60%0A%0A%60%60%60"
+                target="_blank"
+                rel="noopener"
+                data-i18n="lb_submit"
+              >
+                Submit Your Score →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive uvx Command Builder -->
+    <section class="section" id="run">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="run_kicker">02 · Zero-Install Execution</div>
+            <h2 class="section-title" data-i18n="run_title">Run on your machine in one command</h2>
+            <p class="section-subtitle" data-i18n="run_subtitle">
+              Powered by uvx — executes juzhen-bench in a clean, disposable sandbox without touching your global Python environment.
+            </p>
+          </div>
+        </div>
+
+        <div class="runner-card">
+          <div class="platform-tabs" role="tablist" aria-label="Target hardware platform">
+            <button type="button" class="platform-tab active" data-platform="metal" id="tab-metal" role="tab">
+              <span data-i18n="tab_metal">Apple Silicon</span>
+              <span class="platform-tag">Metal</span>
+            </button>
+            <button type="button" class="platform-tab" data-platform="cuda" id="tab-cuda" role="tab">
+              <span data-i18n="tab_cuda">NVIDIA GPU</span>
+              <span class="platform-tag">CUDA 12</span>
+            </button>
+            <button type="button" class="platform-tab" data-platform="cpu" id="tab-cpu" role="tab">
+              <span data-i18n="tab_cpu">CPU</span>
+              <span class="platform-tag">x86 / ARM</span>
+            </button>
+            <button type="button" class="platform-tab" data-platform="rocm" id="tab-rocm" role="tab">
+              <span data-i18n="tab_rocm">AMD GPU</span>
+              <span class="platform-tag">ROCm 7</span>
+            </button>
+            <button type="button" class="platform-tab" data-platform="colab" id="tab-colab" role="tab">
+              <span data-i18n="tab_colab">Google Colab</span>
+              <span class="platform-tag">Browser</span>
+            </button>
+          </div>
+
+          <div class="terminal-box">
+            <div class="terminal-bar">
+              <div class="terminal-bar-left">
+                <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="terminal-shell-label" id="terminal-shell-label">zsh · macOS (arm64)</span>
+              </div>
+              <div class="terminal-bar-actions">
+                <button type="button" class="term-mode-btn" id="toggle-sample-btn" data-i18n="btn_sample_out">Sample Output</button>
+                <button type="button" class="copy-btn" id="copy-cmd-btn" data-i18n="btn_copy">Copy</button>
+              </div>
+            </div>
+
+            <div class="terminal-body">
+              <pre class="terminal-code" id="terminal-code"></pre>
+              <pre class="sample-output" id="sample-output"><span class="out-head">juzhen-bench  |  GPU: Apple M5 Pro (metal)</span>
+<span class="out-dim">═══════════════════════════════════════════════════════════════════════════</span>
+<span class="out-head">Core Ops (20)</span>                                              Score    vs CPU
+  GEMM 5000x5000               <span class="out-core">███▋</span>                         86.8      8.7x
+  JVP Forward (Transformer)    <span class="out-core">█████████████▌</span>              163.0     32.6x
+  VJP Backward (Transformer)   <span class="out-core">████████████▏</span>               146.5     29.3x
+<span class="out-dim">───────────────────────────────────────────────────────────────────────────</span>
+<span class="out-head">Classic Nets (20)</span>
+  MLP Train (32x32)            <span class="out-classic">█████████▍</span>                  113.1     22.6x
+  MLP Inference (32x32)        <span class="out-classic">███████▋</span>                     92.8     18.6x
+  CNN Train (1x32x32)          <span class="out-classic">█████████████▋</span>              164.0     32.8x
+  CNN Inference (1x32x32)      <span class="out-classic">████████████████▊</span>           202.6     40.5x
+<span class="out-dim">───────────────────────────────────────────────────────────────────────────</span>
+<span class="out-head">Generative (60)</span>
+  Continuous Diffusion Train   <span class="out-gen">██████████████▏</span>             341.4     34.1x
+  Continuous Diffusion Infer   <span class="out-gen">████████████████████████</span>    579.0     57.9x
+  Discrete Diffusion Train     <span class="out-gen">█████████████▍</span>              323.8     32.4x
+  Discrete Diffusion Infer     <span class="out-gen">██████████████▊</span>             355.9     35.6x
+  Autoregressive CharLM Train  <span class="out-gen">██████████████</span>              338.2     33.8x
+  Autoregressive CharLM Infer  <span class="out-gen">█████▌</span>                      133.7     13.4x
+<span class="out-dim">═══════════════════════════════════════════════════════════════════════════</span>
+<span class="out-head">Total: 3,040.8  (30.4x ref CPU)</span>
+  Core Ops 396.3  |  Classic Nets 572.5  |  Generative 2,072.0</pre>
+            </div>
+
+            <div class="colab-callout" id="colab-callout">
+              <p data-i18n="colab_desc">No local GPU or Python needed — launch the interactive Colab notebook with one click.</p>
+              <a
+                class="btn btn-cinnabar"
+                href="https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb"
+                target="_blank"
+                rel="noopener"
+                data-i18n="colab_btn"
+              >Launch Colab Notebook →</a>
+            </div>
+          </div>
+
+          <div class="runner-flags-row" id="runner-flags-row">
+            <div class="flag-chips">
+              <span class="flag-label-title" data-i18n="flags_label">Optional flags:</span>
+              <label class="flag-chip"><input type="checkbox" id="flag-verbose" />--verbose</label>
+              <label class="flag-chip"><input type="checkbox" id="flag-quick" />--quick</label>
+              <label class="flag-chip"><input type="checkbox" id="flag-json" />--json result.json</label>
+              <label class="flag-chip"><input type="checkbox" id="flag-refresh" />--refresh</label>
+            </div>
+          </div>
+
+          <details class="uv-install-note">
+            <summary data-i18n="uv_summary">Don't have uv installed yet? Install in 5 seconds</summary>
+            <div class="uv-install-grid">
+              <div class="uv-mini-cmd">
+                <span class="mini-os">macOS / Linux</span>
+                <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>
+              </div>
+              <div class="uv-mini-cmd">
+                <span class="mini-os">Windows PowerShell</span>
+                <code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 13-Task Benchmark Suite -->
+    <section class="section" id="suite">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="suite_kicker">03 · Workload Architecture</div>
+            <h2 class="section-title" data-i18n="suite_title">13 Benchmarks, 100 Total Weight</h2>
+            <p class="section-subtitle" data-i18n="suite_subtitle">
+              Every device executes identical FP32 math — from dense GEMM and forward-mode JVP to ConvNets, Rectified Flow Diffusion, Discrete Diffusion, and Autoregressive Transformers.
+            </p>
+          </div>
+        </div>
+
+        <div class="suite-tabs" role="tablist" aria-label="Filter benchmark categories">
+          <button type="button" class="suite-tab active" data-suite="all" id="suite-all" data-i18n="suite_all">All 13 Tasks</button>
+          <button type="button" class="suite-tab" data-suite="core" id="suite-core">
+            <span class="legend-swatch swatch-core"></span>Core Ops (20)
+          </button>
+          <button type="button" class="suite-tab" data-suite="classic" id="suite-classic">
+            <span class="legend-swatch swatch-classic"></span>Classic Nets (20)
+          </button>
+          <button type="button" class="suite-tab" data-suite="gen" id="suite-gen">
+            <span class="legend-swatch swatch-gen"></span>Generative (60)
+          </button>
+        </div>
+
+        <!-- Category 1: Core Ops -->
+        <div class="suite-group" data-category="core">
+          <div class="suite-group-head">
+            <h3 class="suite-group-title">
+              <span class="legend-swatch swatch-core"></span>
+              <span data-i18n="group_core_title">Core Ops</span>
+            </h3>
+            <span class="suite-group-meta" data-i18n="group_core_meta">20 pts · Linear Algebra &amp; Automatic Differentiation</span>
+          </div>
+          <div class="task-list cols-3">
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">GEMM 5000×5000</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">Single-precision FP32 <code>5000 × 5000</code> dense matrix multiplication (<code>250 GFLOPs</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Peak dense FP32 compute and vendor BLAS / GPU GEMM efficiency (cuBLAS, rocBLAS, MPS, Accelerate / OpenBLAS).</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">JVP Forward</h4>
+                <span class="task-wt">wt 5</span>
+              </div>
+              <p class="task-spec">Forward-mode Jacobian-vector product (<code>net.jvp</code>) through a 4-block bidirectional Transformer (<code>B=16, L=64, d=256</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Forward-mode AD efficiency and tangent propagation (critical for MeanFlow, PINNs, Neural ODEs, and HVPs).</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">VJP Backward</h4>
+                <span class="task-wt">wt 5</span>
+              </div>
+              <p class="task-spec">Reverse-mode forward + MSE loss + backward pass through the same 4-block Transformer.</p>
+              <p class="task-measures"><strong>Measures:</strong> Backpropagation throughput, activation memory traffic, and gradient accumulation speed.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Category 2: Classic Nets -->
+        <div class="suite-group" data-category="classic">
+          <div class="suite-group-head cat-classic">
+            <h3 class="suite-group-title">
+              <span class="legend-swatch swatch-classic"></span>
+              <span data-i18n="group_classic_title">Classic Nets</span>
+            </h3>
+            <span class="suite-group-meta" data-i18n="group_classic_meta">20 pts · 32×32 Synthetic Data · MLP &amp; CNN</span>
+          </div>
+          <div class="task-list">
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">MLP Train</h4>
+                <span class="task-wt">wt 5</span>
+              </div>
+              <p class="task-spec">3-hidden-layer MLP (<code>1024 → 1024 → 1024 → 512 → 10</code>, ReLU, <code>B=256</code>) + <code>softmax_cross_entropy</code> + <code>AdamW</code>.</p>
+              <p class="task-measures"><strong>Measures:</strong> Medium-matrix GEMM throughput, optimizer state bandwidth, and per-step kernel launch latency.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">MLP Inference</h4>
+                <span class="task-wt">wt 5</span>
+              </div>
+              <p class="task-spec">Batched forward pass (<code>net.predict</code>) of the same 3-hidden-layer MLP (<code>B=256</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Pure forward-pass latency and memory bandwidth without gradient or optimizer overhead.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">CNN Train</h4>
+                <span class="task-wt">wt 5</span>
+              </div>
+              <p class="task-spec">3-layer <code>Conv2d</code> (<code>1→64→128→128</code>, 3×3 strided kernels) + MLP head (<code>B=128</code>) + <code>AdamW</code>.</p>
+              <p class="task-measures"><strong>Measures:</strong> Convolution kernel throughput (cuDNN, MIOpen, MPSGraph, CPU im2col+GEMM) and spatial cache locality.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">CNN Inference</h4>
+                <span class="task-wt">wt 5</span>
+              </div>
+              <p class="task-spec">Batched forward pass (<code>net.predict</code>) of the same 3-layer ConvNet on <code>1×32×32</code> inputs (<code>B=128</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Vision inference throughput and convolution forward-kernel efficiency.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Category 3: Generative -->
+        <div class="suite-group" data-category="gen">
+          <div class="suite-group-head cat-gen">
+            <h3 class="suite-group-title">
+              <span class="legend-swatch swatch-gen"></span>
+              <span data-i18n="group_gen_title">Generative</span>
+            </h3>
+            <span class="suite-group-meta" data-i18n="group_gen_meta">60 pts · 3×32×32 Data · 4-Block Transformer (d=256, 4 heads)</span>
+          </div>
+          <div class="task-list cols-3">
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">Continuous Diffusion Train</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">DiT Rectified Flow on <code>3×32×32</code> images (<code>4×4</code> patches → 64 tokens, bidirectional attention, velocity MSE + <code>AdamW</code>, <code>B=16</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Bidirectional Transformer training, QKV/FFN compute balance, and activation memory throughput.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">Continuous Diffusion Infer</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">8-step Euler ODE denoising loop using the DiT Rectified Flow backbone (<code>B=16</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Multi-step iterative batched inference throughput and sustained accelerator utilization.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">Discrete Diffusion Train</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">Masked Discrete Diffusion (MDLM, <code>L=128, V=256+MASK</code>, bidirectional attention, <code>masked_softmax_cross_entropy</code> + <code>AdamW</code>, <code>B=16</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Longer-sequence <code>O(L²)</code> attention scaling, embedding lookup, and vocabulary projection throughput.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">Discrete Diffusion Infer</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">8-step parallel confidence-based unmasking (<code>B=16</code>, <code>softmax</code> + <code>argmax</code> + top-k selection per step).</p>
+              <p class="task-measures"><strong>Measures:</strong> Parallel iterative decoding, reduction/softmax ops, and host–device synchronization overhead.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">Autoregressive CharLM Train</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">Causal character/byte-level Transformer (<code>L=128, V=256</code>, causal self-attention, <code>softmax_cross_entropy</code> + <code>AdamW</code>, <code>B=16</code>).</p>
+              <p class="task-measures"><strong>Measures:</strong> Causal masked attention training and parallel token-level LLM pretraining throughput.</p>
+            </article>
+
+            <article class="task-item">
+              <div class="task-top">
+                <h4 class="task-name">Autoregressive CharLM Infer</h4>
+                <span class="task-wt">wt 10</span>
+              </div>
+              <p class="task-spec">Autoregressive 16-token sequential decode loop (<code>B=1</code>, sliding context window of 128 tokens).</p>
+              <p class="task-measures"><strong>Measures:</strong> Single-batch decode latency, kernel launch overhead, and memory-bandwidth-bound LLM generation.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Methodology & Scoring -->
+    <section class="section" id="methodology">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="method_kicker">04 · Rigorous Measurement</div>
+            <h2 class="section-title" data-i18n="method_title">Testing Pipeline &amp; Scoring</h2>
+            <p class="section-subtitle" data-i18n="method_subtitle">
+              Designed to eliminate warm-up noise, async GPU timing illusions, and cross-task memory contamination.
+            </p>
+          </div>
+        </div>
+
+        <div class="method-grid">
+          <div class="method-step">
+            <div class="method-num">STEP 01</div>
+            <h3 data-i18n="m1_title">Deterministic Setup</h3>
+            <p data-i18n="m1_desc">
+              Initializes Juzhen and NumPy with fixed seed (--seed 42) and synthesizes identical FP32 tensors and token sequences on the target device.
+            </p>
+          </div>
+
+          <div class="method-step">
+            <div class="method-num">STEP 02</div>
+            <h3 data-i18n="m2_title">Synchronized Median</h3>
+            <p data-i18n="m2_desc">
+              Runs kernel warmup first, then adaptive timed iterations calling jz.synchronize() on every GPU step. Records median ms/step to filter jitter.
+            </p>
+          </div>
+
+          <div class="method-step">
+            <div class="method-num">STEP 03</div>
+            <h3 data-i18n="m3_title">Memory Isolation</h3>
+            <p data-i18n="m3_desc">
+              Frees tensors and optimizers and invokes jz.empty_cache() between task groups so prior allocations never skew subsequent benchmarks.
+            </p>
+          </div>
+
+          <div class="method-step">
+            <div class="method-num">STEP 04</div>
+            <h3 data-i18n="m4_title">Linear Reference Ratio</h3>
+            <p data-i18n="m4_desc">
+              Anchored to Google Colab Intel Xeon @ 2.20GHz = 100.0 with no artificial score ceiling. Unavailable ops skip cleanly with active-weight normalization.
+            </p>
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-expr" aria-label="Scoring formula">
+            score<sub><span class="var">i</span></sub> = <span class="var">w<sub>i</sub></span> &times; (<span class="var">T</span><sub>ref</sub> / <span class="var">T<sub>i</sub></span>)
+            <span class="sep">|</span>
+            speedup<sub><span class="var">i</span></sub> = score<sub><span class="var">i</span></sub> / <span class="var">w<sub>i</sub></span>
+          </div>
+          <p class="formula-note" data-i18n="formula_note">
+            Each task i with weight w_i and reference latency T_ref scores linearly with speedup. A machine 30× faster than the baseline CPU scores 3,000.0 (30.0×).
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Tooltip for Leaderboard Rows -->
+  <div class="lb-tooltip" id="lb-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <img src="assets/icon.png" alt="juzhen-bench icon" />
+          <span>juzhen-bench</span>
+        </div>
+        <p class="footer-credit" data-i18n="footer_credit">
+          Built on Juzhen · GPL-3.0 Open Source · Calligraphy 「矩」 from Tang master Ouyang Xun's Running-Script Thousand Character Classic (Liaoning Provincial Museum, CC0).
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/anewgithubname/Juzhen" target="_blank" rel="noopener">Juzhen Framework</a>
+        <a href="https://github.com/anewgithubname/juzhen-bench" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://pypi.org/project/juzhen-bench/" target="_blank" rel="noopener">PyPI</a>
+        <a href="https://colab.research.google.com/github/anewgithubname/juzhen-bench/blob/main/colab_bench.ipynb" target="_blank" rel="noopener">Google Colab</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
