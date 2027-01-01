@@ -67,7 +67,8 @@ uvx --refresh --from "juzhen-bench[cpu]" juzhen-bench
 | 8 | **AMD Ryzen AI Max+ 395 (CPU, Zen 5)** | `49.4` | `29.1` | `104.9` | **`183.4`** | `1.8×` |
 | 9 | **AMD Zen 4 Laptop CPU (Windows)** | `28.1` | `28.5` | `106.1` | **`162.7`** | `1.6×` |
 | 10 | **Google Colab Intel Xeon @ 2.20GHz (CPU)** | `20.0` | `20.0` | `60.0` | **`100.0`** | `1.0×` |
-| 11 | **Google Colab 2-vCPU Xeon @ 2.00GHz (CPU)** | `8.3` | `12.4` | `46.2` | **`66.9`** | `0.7×` |
+| 11 | **Intel Core Ultra 7 258V (CPU, Lunar Lake)** | `9.9` | `14.6` | `54.0` | **`78.6`** | `0.8×` |
+| 12 | **Google Colab 2-vCPU Xeon @ 2.00GHz (CPU)** | `8.3` | `12.4` | `46.2` | **`66.9`** | `0.7×` |
 
 *\*Apple M5 Pro CPU score is normalized over 90/100 active weight because the macOS `pyjuzhen` Metal build binds `Conv2d` to the GPU.*
 

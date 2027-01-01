@@ -26,6 +26,7 @@ DEVICES = [
     ("AMD Ryzen AI Max+ 395", "CPU · Zen 5", "cpu", 49.4, 29.1, 104.9, 183.4, False),
     ("AMD Zen 4 Laptop", "CPU · Windows", "cpu", 28.1, 28.5, 106.1, 162.7, False),
     ("Intel Xeon @ 2.20GHz", "CPU · Colab Ref", "cpu", 20.0, 20.0, 60.0, 100.0, False),
+    ("Intel Core Ultra 7 258V", "CPU · Lunar Lake", "cpu", 9.9, 14.6, 54.0, 78.6, False),
     ("Intel Xeon 2-vCPU @ 2.00GHz", "CPU · Colab", "cpu", 8.3, 12.4, 46.2, 66.9, False),
 ]
 
@@ -119,7 +120,7 @@ def render_chart(out_path: Path) -> None:
 
     n = len(DEVICES)
     n_gpu = sum(1 for d in DEVICES if d[2] != "cpu")
-    fig_w, fig_h = 12.0, 8.15
+    fig_w, fig_h = 12.0, 8.65
     fig = plt.figure(figsize=(fig_w, fig_h), dpi=200, facecolor="none")
 
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="none")
