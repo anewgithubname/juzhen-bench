@@ -21,6 +21,7 @@ DEVICES = [
     ("NVIDIA GeForce RTX 4060 Laptop", "CUDA", "cuda", 393.8, 1155.1, 2106.9, 3655.7, False),
     ("Apple M5 Pro", "Metal GPU", "metal", 396.3, 572.5, 2072.0, 3040.8, False),
     ("NVIDIA Tesla T4", "CUDA", "cuda", 318.7, 805.9, 1524.3, 2648.9, False),
+    ("AMD Radeon 8060S", "ROCm GPU", "rocm", 187.8, 342.3, 888.9, 1419.0, False),
     ("Apple M5 Pro", "CPU · Accelerate", "cpu", 89.2, 145.0, 400.2, 634.4, True),
     ("AMD Ryzen AI Max+ 395", "CPU · Zen 5", "cpu", 49.4, 29.1, 104.9, 183.4, False),
     ("AMD Zen 4 Laptop", "CPU · Windows", "cpu", 28.1, 28.5, 106.1, 162.7, False),
@@ -46,6 +47,7 @@ COLORS = {
 BADGE_STYLES = {
     "cuda": ("#242220", "#F6F2EA"),
     "metal": ("#F5E5E2", "#A33629"),
+    "rocm": ("#E3EDF2", "#285B78"),
     "cpu": ("#E9E4DC", "#55524D"),
 }
 
@@ -116,7 +118,8 @@ def render_chart(out_path: Path) -> None:
     plt.rcParams["axes.unicode_minus"] = False
 
     n = len(DEVICES)
-    fig_w, fig_h = 12.0, 7.65
+    n_gpu = sum(1 for d in DEVICES if d[2] != "cpu")
+    fig_w, fig_h = 12.0, 8.15
     fig = plt.figure(figsize=(fig_w, fig_h), dpi=200, facecolor="none")
 
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="none")
@@ -151,7 +154,7 @@ def render_chart(out_path: Path) -> None:
         family=font_sans, va="center", ha="left", zorder=4,
     )
 
-    # Clean solid legend pills (Black / Grey / Red)
+    # Clean solid legend pills (Dunhuang Mineral)
     legend_items = [
         ("Core Ops (20)", COLORS["azurite"], 7.06),
         ("Classic Nets (20)", COLORS["ochre"], 8.58),
@@ -187,7 +190,7 @@ def render_chart(out_path: Path) -> None:
 
     ys = []
     for i in range(n):
-        extra = gpu_cpu_gap if i >= 5 else 0.0
+        extra = gpu_cpu_gap if i >= n_gpu else 0.0
         ys.append(y_top - i * row_step - extra)
 
     y_bottom_grid = ys[-1] - 0.25
@@ -217,7 +220,7 @@ def render_chart(out_path: Path) -> None:
             va="top", ha="center", family=font_mono, zorder=4,
         )
 
-    y_sep = 0.5 * (ys[4] + ys[5])
+    y_sep = 0.5 * (ys[n_gpu - 1] + ys[n_gpu])
     ax.plot([left_m, right_m], [y_sep, y_sep], color=COLORS["divider"], linewidth=0.95, linestyle=":", zorder=2)
     ax.text(right_m, y_sep + 0.055, "↑ GPU", color=COLORS["dim"], fontsize=7.6,
             fontweight="semibold", family=font_sans, va="bottom", ha="right", zorder=4)

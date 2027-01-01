@@ -873,6 +873,7 @@ code, pre {
 
 .badge-cuda { background: #242220; color: #F6F2EA; }
 .badge-metal { background: var(--cinnabar-tint); color: var(--cinnabar-dark); }
+.badge-rocm { background: #E3EDF2; color: #285B78; }
 .badge-cpu { background: #EAE5DC; color: #55524D; }
 
 .lb-bar-cell {

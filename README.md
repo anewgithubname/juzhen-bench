@@ -62,11 +62,12 @@ uvx --refresh --from "juzhen-bench[cpu]" juzhen-bench
 | 3 | **NVIDIA GeForce RTX 4060 Laptop (CUDA)** | `393.8` | `1,155.1` | `2,106.9` | **`3,655.7`** | `36.6×` |
 | 4 | **Apple M5 Pro (Metal GPU)** | `396.3` | `572.5` | `2,072.0` | **`3,040.8`** | `30.4×` |
 | 5 | **NVIDIA Tesla T4 (CUDA)** | `318.7` | `805.9` | `1,524.3` | **`2,648.9`** | `26.5×` |
-| 6 | **Apple M5 Pro (CPU, Accelerate)** | `89.2` | `~145*` | `400.2` | **`~634`** | `6.3×` |
-| 7 | **AMD Ryzen AI Max+ 395 (CPU, Zen 5)** | `49.4` | `29.1` | `104.9` | **`183.4`** | `1.8×` |
-| 8 | **AMD Zen 4 Laptop CPU (Windows)** | `28.1` | `28.5` | `106.1` | **`162.7`** | `1.6×` |
-| 9 | **Google Colab Intel Xeon @ 2.20GHz (CPU)** | `20.0` | `20.0` | `60.0` | **`100.0`** | `1.0×` |
-| 10 | **Google Colab 2-vCPU Xeon @ 2.00GHz (CPU)** | `8.3` | `12.4` | `46.2` | **`66.9`** | `0.7×` |
+| 6 | **AMD Radeon 8060S (ROCm GPU)** | `187.8` | `342.3` | `888.9` | **`1,419.0`** | `14.2×` |
+| 7 | **Apple M5 Pro (CPU, Accelerate)** | `89.2` | `~145*` | `400.2` | **`~634`** | `6.3×` |
+| 8 | **AMD Ryzen AI Max+ 395 (CPU, Zen 5)** | `49.4` | `29.1` | `104.9` | **`183.4`** | `1.8×` |
+| 9 | **AMD Zen 4 Laptop CPU (Windows)** | `28.1` | `28.5` | `106.1` | **`162.7`** | `1.6×` |
+| 10 | **Google Colab Intel Xeon @ 2.20GHz (CPU)** | `20.0` | `20.0` | `60.0` | **`100.0`** | `1.0×` |
+| 11 | **Google Colab 2-vCPU Xeon @ 2.00GHz (CPU)** | `8.3` | `12.4` | `46.2` | **`66.9`** | `0.7×` |
 
 *\*Apple M5 Pro CPU score is normalized over 90/100 active weight because the macOS `pyjuzhen` Metal build binds `Conv2d` to the GPU.*
 
