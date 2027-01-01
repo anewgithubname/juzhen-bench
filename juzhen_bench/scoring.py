@@ -66,15 +66,15 @@ def _fmt_throughput(value: float, unit: str) -> str:
 import os
 import sys
 
-# Traditional Colors of Japan (日本の伝統色)
-# https://en.wikipedia.org/wiki/Traditional_colors_of_Japan
+# Dunhuang Mineral Palette (敦煌岩彩 · 莫高窟矿石颜料)
+# Harmonizes with Tang master Ouyang Xun calligraphy and works crisply on dark & light terminals
 # Each entry: (cat_key, display_title, (r, g, b), xterm_256_fallback)
 SIMPLE_CATEGORIES = [
-    ("core_ops", "Core Ops", (72, 146, 155), 73),          # 浅葱色 Asagi-iro (#48929B)
-    ("classic_nets", "Classic Nets", (211, 177, 125), 180),  # 蒸栗色 Mushikuri-iro (#D3B17D)
-    ("generative", "Generative", (203, 102, 73), 173),     # 遠州茶 Enshūcha (#CB6649)
+    ("core_ops", "Core Ops", (59, 122, 158), 67),          # 石青 Azurite (#3B7A9E)
+    ("classic_nets", "Classic Nets", (212, 155, 75), 179), # 雌黄 Ochre Gold (#D49B4B)
+    ("generative", "Generative", (196, 69, 54), 167),      # 朱砂 Cinnabar (#C44536)
 ]
-_TOTAL_COLOR = ((107, 147, 98), 108)  # 若竹色 Wakatake-iro (#6B9362)
+_TOTAL_COLOR = ((93, 156, 118), 72)  # 石绿 Malachite (#5D9C76)
 
 
 def _use_color(color=None) -> bool:

@@ -19,10 +19,11 @@ COLORS = {
     "paper": "#F3EEE4",
     "border": "#D1CBBF",
     "ghost": "#E3DED5",
-    "black": "#1A1917",       # 焦墨黑
+    "black": "#1A1917",       # 焦墨黑 (text, brackets, Ouyang Xun 「矩」)
     "dark_grey": "#45423E",   # 浓墨灰
-    "grey": "#7B7872",        # 淡墨灰
-    "red": "#B82924",         # 朱砂红
+    "azurite": "#3B7A9E",     # 敦煌石青 (Core Ops)
+    "ochre": "#D49B4B",       # 敦煌雌黄 (Classic Nets)
+    "red": "#C44536",         # 敦煌朱砂 (Generative & Seal)
 }
 
 
@@ -173,8 +174,8 @@ def draw_cinnabar_seal(ax, cx: float, cy: float, size: float, char: str = "矩")
 def write_icon_svg(out_path: Path) -> None:
     """Clean pure-vector 512x512 Red/Black/Grey matrix-bar emblem on Xuan paper (no splatter)."""
     cols = [
-        (2, COLORS["black"]),
-        (3, COLORS["grey"]),
+        (2, COLORS["azurite"]),
+        (3, COLORS["ochre"]),
         (4, COLORS["red"]),
     ]
     cell_w, cell_h = 56, 52
@@ -263,11 +264,10 @@ def draw_emblem_brush(ax, ox: float, oy: float, size: float, strokes: list[np.nd
         solid_capstyle="round", solid_joinstyle="round", zorder=3,
     )
 
-    # Three ascending horizontal calligraphic brushstrokes inside [ ... ]: Black / Grey / Red!
-    # Top row (shortest, Black), Middle row (medium, Grey), Bottom row (longest, Red)
+    # Three ascending horizontal calligraphic brushstrokes inside [ ... ]: 石青 / 雌黄 / 朱砂
     rows = [
-        (170, 0.56, COLORS["black"], strokes[0]),
-        (256, 0.78, COLORS["grey"], strokes[1]),
+        (170, 0.56, COLORS["azurite"], strokes[0]),
+        (256, 0.78, COLORS["ochre"], strokes[1]),
         (342, 0.98, COLORS["red"], strokes[2]),
     ]
     x_start = px(124)

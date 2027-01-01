@@ -27,28 +27,29 @@ DEVICES = [
     ("Intel Xeon 2-vCPU @ 2.00GHz", "CPU · Colab", "cpu", 8.3, 12.4, 46.2, 66.9, False),
 ]
 
-# Clean Black / Grey / Red palette
+# Dunhuang Mineral Palette (敦煌岩彩 · 石青 / 雌黄 / 朱砂) on warm Xuan paper
 COLORS = {
     "card": "#F8F5EE",
     "paper_light": "#F8F5EE",
     "border": "#D6D0C5",
     "divider": "#E2DDD4",
     "grid": "#EAE5DC",
-    "black": "#1A1917",       # Core Ops (20)
-    "grey": "#84807A",        # Classic Nets (20)
-    "red": "#B82924",         # Generative (60) & Seal
+    "black": "#1A1917",       # Sumi Ink text & Ouyang Xun 「矩」
+    "azurite": "#3B7A9E",     # 石青 · Core Ops (20)
+    "ochre": "#D49B4B",       # 雌黄 · Classic Nets (20)
+    "red": "#C44536",         # 朱砂 · Generative (60) & Seal
     "muted": "#6F6B65",
     "dim": "#969188",
 }
 
 BADGE_STYLES = {
     "cuda": ("#242220", "#F6F2EA"),
-    "metal": ("#F3E3E1", "#9E221E"),
+    "metal": ("#F5E5E2", "#A33629"),
     "cpu": ("#E9E4DC", "#55524D"),
 }
 
 RANK_COLORS = {
-    1: "#B82924",
+    1: "#C44536",
     2: "#1A1917",
     3: "#68645E",
 }
@@ -151,8 +152,8 @@ def render_chart(out_path: Path) -> None:
 
     # Clean solid legend pills (Black / Grey / Red)
     legend_items = [
-        ("Core Ops (20)", COLORS["black"], 7.06),
-        ("Classic Nets (20)", COLORS["grey"], 8.58),
+        ("Core Ops (20)", COLORS["azurite"], 7.06),
+        ("Classic Nets (20)", COLORS["ochre"], 8.58),
         ("Generative (60)", COLORS["red"], 10.26),
     ]
     for label, col, lx in legend_items:
@@ -269,8 +270,8 @@ def render_chart(out_path: Path) -> None:
 
         x_cur = x_bar_left
         for seg_w, seg_col in (
-            (w_c, COLORS["black"]),
-            (w_n, COLORS["grey"]),
+            (w_c, COLORS["azurite"]),
+            (w_n, COLORS["ochre"]),
             (w_g, COLORS["red"]),
         ):
             rect = Rectangle(

@@ -15,17 +15,17 @@
         fill="none" stroke="#1A1917" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 
   <g>
-    <rect x="154" y="329" width="56" height="52" rx="10" fill="#1A1917" fill-opacity="0.96"/>
-    <rect x="154" y="263" width="56" height="52" rx="10" fill="#1A1917" fill-opacity="0.96"/>
+    <rect x="154" y="329" width="56" height="52" rx="10" fill="#3B7A9E" fill-opacity="0.96"/>
+    <rect x="154" y="263" width="56" height="52" rx="10" fill="#3B7A9E" fill-opacity="0.96"/>
     <rect x="154" y="197" width="56" height="52" rx="10" fill="#E3DED5" fill-opacity="0.78"/>
     <rect x="154" y="131" width="56" height="52" rx="10" fill="#E3DED5" fill-opacity="0.78"/>
-    <rect x="228" y="329" width="56" height="52" rx="10" fill="#7B7872" fill-opacity="0.96"/>
-    <rect x="228" y="263" width="56" height="52" rx="10" fill="#7B7872" fill-opacity="0.96"/>
-    <rect x="228" y="197" width="56" height="52" rx="10" fill="#7B7872" fill-opacity="0.96"/>
+    <rect x="228" y="329" width="56" height="52" rx="10" fill="#D49B4B" fill-opacity="0.96"/>
+    <rect x="228" y="263" width="56" height="52" rx="10" fill="#D49B4B" fill-opacity="0.96"/>
+    <rect x="228" y="197" width="56" height="52" rx="10" fill="#D49B4B" fill-opacity="0.96"/>
     <rect x="228" y="131" width="56" height="52" rx="10" fill="#E3DED5" fill-opacity="0.78"/>
-    <rect x="302" y="329" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
-    <rect x="302" y="263" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
-    <rect x="302" y="197" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
-    <rect x="302" y="131" width="56" height="52" rx="10" fill="#B82924" fill-opacity="0.96"/>
+    <rect x="302" y="329" width="56" height="52" rx="10" fill="#C44536" fill-opacity="0.96"/>
+    <rect x="302" y="263" width="56" height="52" rx="10" fill="#C44536" fill-opacity="0.96"/>
+    <rect x="302" y="197" width="56" height="52" rx="10" fill="#C44536" fill-opacity="0.96"/>
+    <rect x="302" y="131" width="56" height="52" rx="10" fill="#C44536" fill-opacity="0.96"/>
   </g>
 </svg>

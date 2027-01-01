@@ -16,10 +16,11 @@
   --ink-secondary: #3D3A36;
   --ink-muted: #68645D;
   --ink-dim: #928C83;
-  --ash-grey: #84807A;
-  --cinnabar: #B82924;
-  --cinnabar-dark: #97201B;
-  --cinnabar-tint: #F4E4E2;
+  --azurite: #3B7A9E;
+  --ochre: #D49B4B;
+  --cinnabar: #C44536;
+  --cinnabar-dark: #A33629;
+  --cinnabar-tint: #F5E5E2;
 
   --term-bg: #1B1A18;
   --term-header: #24221F;
@@ -795,8 +796,8 @@ code, pre {
   flex-shrink: 0;
 }
 
-.swatch-core { background: var(--ink-black); }
-.swatch-classic { background: var(--ash-grey); }
+.swatch-core { background: var(--azurite); }
+.swatch-classic { background: var(--ochre); }
 .swatch-gen { background: var(--cinnabar); }
 
 .lb-chart-wrap { position: relative; }
@@ -898,8 +899,8 @@ code, pre {
 }
 
 .lb-seg { height: 100%; transition: width 0.5s var(--ease); }
-.lb-seg-core { background: var(--ink-black); }
-.lb-seg-classic { background: var(--ash-grey); }
+.lb-seg-core { background: var(--azurite); }
+.lb-seg-classic { background: var(--ochre); }
 .lb-seg-gen { background: var(--cinnabar); }
 
 .lb-score {
@@ -980,9 +981,9 @@ code, pre {
 .tt-grid { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-family: var(--font-mono); font-size: 0.76rem; }
 .tt-row-label { display: inline-flex; align-items: center; gap: 6px; color: #D8D2C7; }
 .tt-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-.tt-dot.core { background: #E5E0D6; }
-.tt-dot.classic { background: #9C9790; }
-.tt-dot.gen { background: #DF4B45; }
+.tt-dot.core { background: #5B9CC2; }
+.tt-dot.classic { background: #E0AB5D; }
+.tt-dot.gen { background: #DC5D4E; }
 .tt-divider { grid-column: 1 / -1; border-top: 1px solid #35322D; margin: 3px 0; }
 
 /* Table View */
@@ -1045,10 +1046,10 @@ code, pre {
   gap: 12px;
   padding: 0 2px 8px;
   margin-bottom: 8px;
-  border-bottom: 1.5px solid var(--ink-black);
+  border-bottom: 1.5px solid var(--azurite);
 }
 
-.suite-group-head.cat-classic { border-bottom-color: var(--ash-grey); }
+.suite-group-head.cat-classic { border-bottom-color: var(--ochre); }
 .suite-group-head.cat-gen { border-bottom-color: var(--cinnabar); }
 
 .suite-group-title {
