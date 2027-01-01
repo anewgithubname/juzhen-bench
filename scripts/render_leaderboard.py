@@ -22,6 +22,7 @@ DEVICES = [
     ("Apple M5 Pro", "Metal GPU", "metal", 396.3, 572.5, 2072.0, 3040.8, False),
     ("NVIDIA Tesla T4", "CUDA", "cuda", 318.7, 805.9, 1524.3, 2648.9, False),
     ("Apple M5 Pro", "CPU · Accelerate", "cpu", 89.2, 145.0, 400.2, 634.4, True),
+    ("AMD Ryzen AI Max+ 395", "CPU · Zen 5", "cpu", 49.4, 29.1, 104.9, 183.4, False),
     ("AMD Zen 4 Laptop", "CPU · Windows", "cpu", 28.1, 28.5, 106.1, 162.7, False),
     ("Intel Xeon @ 2.20GHz", "CPU · Colab Ref", "cpu", 20.0, 20.0, 60.0, 100.0, False),
     ("Intel Xeon 2-vCPU @ 2.00GHz", "CPU · Colab", "cpu", 8.3, 12.4, 46.2, 66.9, False),
@@ -115,7 +116,7 @@ def render_chart(out_path: Path) -> None:
     plt.rcParams["axes.unicode_minus"] = False
 
     n = len(DEVICES)
-    fig_w, fig_h = 12.0, 7.15
+    fig_w, fig_h = 12.0, 7.65
     fig = plt.figure(figsize=(fig_w, fig_h), dpi=200, facecolor="none")
 
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="none")
